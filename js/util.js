@@ -115,7 +115,7 @@
 
   // ---------- numbers ----------
   U.fmtNum = function (v, unit, digits) {
-    if (v === null || v === undefined || isNaN(v)) return '—';
+    if (v === null || v === undefined || isNaN(v)) return '-';
     if (unit === '%') return (+v).toFixed(digits === undefined ? 1 : digits) + '%';
     if (unit === 'USD') return '$' + Math.round(v).toLocaleString('en-US');
     const d = digits === undefined ? (Math.abs(v) < 100 && v % 1 !== 0 ? 1 : 0) : digits;

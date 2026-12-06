@@ -42,7 +42,7 @@
     return state.users.find((u) => u.id === state.session.userId) || null;
   };
   S.role = function () { const u = S.user(); return u ? u.role : null; };
-  S.userName = function (id) { const u = state.users.find((x) => x.id === id); return u ? u.name : id || '—'; };
+  S.userName = function (id) { const u = state.users.find((x) => x.id === id); return u ? u.name : id || '-'; };
   S.userOrg = function (id) { const u = state.users.find((x) => x.id === id); return u ? u.org : ''; };
   S.roleName = function (r) { const x = GT.ROLES.find((y) => y.id === r); return x ? x.name : r; };
 

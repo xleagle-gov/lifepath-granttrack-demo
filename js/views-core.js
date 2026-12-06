@@ -18,9 +18,9 @@
       return '<a class="skip-link" href="#signin-main">Skip to sign-in</a><div class="signin">' +
         '<section class="signin-hero" aria-label="About GrantTrack"><div class="signin-hero-inner">' +
           '<div class="brand brand-lg"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14b8a6"/><path d="M8 21l5-6 4 3 7-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-text"><strong>GrantTrack</strong><small>by XL Eagle</small></span></div>' +
-          '<h1 class="hero-title">Grant performance, data quality and compliance — in one secure workspace.</h1>' +
+          '<h1 class="hero-title">Grant performance, data quality and compliance - in one secure workspace.</h1>' +
           '<ul class="hero-points" role="list"><li>' + ui.icon('check') + 'Configurable data collection with automated validation</li><li>' + ui.icon('check') + 'Actual-to-target monitoring, variances and corrective actions</li><li>' + ui.icon('check') + 'Compliance calendar with Center-controlled submission approval</li><li>' + ui.icon('check') + 'Reproducible reports, full audit trail and one-click data portability</li></ul>' +
-          '<p class="hero-foot">Prepared for LifePath Systems — ADMIN-2027-RFP-002<br>Research, Evaluation, Data Management, and Grant Performance Monitoring Services</p>' +
+          '<p class="hero-foot">Prepared for LifePath Systems - ADMIN-2027-RFP-002<br>Research, Evaluation, Data Management, and Grant Performance Monitoring Services</p>' +
         '</div></section>' +
         '<main class="signin-panel" id="signin-main" tabindex="-1"><div class="signin-card" id="signin-card">' + step1(cards) + '</div>' +
           '<p class="signin-note">' + ui.sampleBadge() + '</p><p class="signin-note muted small">Demonstration environment. Production sign-in uses the Center\'s identity provider (SSO) with enforced multifactor authentication.</p></main></div>';
@@ -137,7 +137,7 @@
         kpis +
         '<section class="grid-2" aria-label="Trends">' +
           '<div class="card">' + ui.chartFig('ch-trend', 'Measures on target by division (rolling 3-month)', 'Percent of measures meeting target over a rolling three-month window for ' + divs.map((d) => d.name).join(', ') + '.', [{ label: 'Month', get: (r) => U.monthLabel(r.ym, true) }].concat(divs.map((d) => ({ label: d.short || d.name, num: true, get: (r) => r[d.id].toFixed(0) + '%' }))).concat([{ label: 'Portfolio', num: true, get: (r) => r.all.toFixed(0) + '%' }]), trendRows, 270) + (months.length < 6 ? '<p class="muted small">Trend shows the trailing 12 months for context; KPIs use the selected period.</p>' : '') + '</div>' +
-          '<div class="card">' + ui.chartFig('ch-div', 'Measures on target by division — ' + per.label.split(' (')[0], 'Bar chart of on-target percentage for each division in the selected period.', [{ label: 'Division', get: (r) => r.d.name }, { label: 'On target', num: true, get: (r) => r.o.met + '/' + r.o.total + ' (' + r.o.pct.toFixed(0) + '%)' }, { label: 'Completeness', num: true, get: (r) => r.c.pct.toFixed(1) + '%' }], divRows, 270) + '</div>' +
+          '<div class="card">' + ui.chartFig('ch-div', 'Measures on target by division - ' + per.label.split(' (')[0], 'Bar chart of on-target percentage for each division in the selected period.', [{ label: 'Division', get: (r) => r.d.name }, { label: 'On target', num: true, get: (r) => r.o.met + '/' + r.o.total + ' (' + r.o.pct.toFixed(0) + '%)' }, { label: 'Completeness', num: true, get: (r) => r.c.pct.toFixed(1) + '%' }], divRows, 270) + '</div>' +
         '</section>' +
         '<section class="div-grid" aria-label="Divisions">' + divRows.map((r) => '<div class="card div-card" style="--dc:' + r.d.color + '"><div class="div-card-head"><h2 class="h3">' + esc(r.d.name) + '</h2><span class="muted small">' + r.n + ' grant' + (r.n > 1 ? 's' : '') + ' · $' + (r.amount / 1e6).toFixed(2) + 'M</span></div><div class="div-stats"><div><span class="big-num">' + r.o.pct.toFixed(0) + '%</span><span class="muted small">on target</span></div><div><span class="big-num' + (r.od ? ' txt-bad' : '') + '">' + r.od + '</span><span class="muted small">overdue</span></div><div><span class="big-num">' + r.c.pct.toFixed(0) + '%</span><span class="muted small">complete</span></div></div><div class="meter" role="img" aria-label="' + r.o.pct.toFixed(0) + ' percent of measures on target"><span style="width:' + r.o.pct + '%"></span></div></div>').join('') + '</section>' +
         '<section class="grid-2-1">' +
@@ -154,7 +154,7 @@
           '</ul></div>' +
         '</section>' +
         '<section class="card"><div class="card-head"><h2 class="h3">Data completeness by grant</h2><a class="small" href="#/quality">Data quality report</a></div>' +
-          ui.chartFig('ch-compl', 'Monthly data completeness by grant — ' + per.label.split(' (')[0], 'Horizontal bars showing percent of expected monthly measure values reported for each grant.', [{ label: 'Grant', get: (g) => g.code }, { label: 'Completeness', num: true, get: (g) => S.completeness(months, [g.id]).pct.toFixed(1) + '%' }], grants, 220) +
+          ui.chartFig('ch-compl', 'Monthly data completeness by grant - ' + per.label.split(' (')[0], 'Horizontal bars showing percent of expected monthly measure values reported for each grant.', [{ label: 'Grant', get: (g) => g.code }, { label: 'Completeness', num: true, get: (g) => S.completeness(months, [g.id]).pct.toFixed(1) + '%' }], grants, 220) +
         '</section>';
     },
     mount: function () {
@@ -252,7 +252,7 @@
           { label: 'Period of performance', get: (r) => U.fmtDate(r.g.start) + ' – ' + U.fmtDate(r.g.end) },
           { label: 'Award', num: true, get: (r) => U.fmtNum(r.g.amount, 'USD') },
           { label: 'On target', num: true, html: (r) => '<span class="' + (r.ot.pct >= 70 ? 'txt-good' : r.ot.pct >= 50 ? 'txt-warn' : 'txt-bad') + '">' + r.ot.met + '/' + r.ot.total + '</span>' },
-          { label: 'Next deliverable', html: (r) => r.next ? esc(r.next.deliverable) + '<div>' + ui.statusPill(S.reqState(r.next).key, S.reqState(r.next).label) + '</div>' : '<span class="muted">—</span>' },
+          { label: 'Next deliverable', html: (r) => r.next ? esc(r.next.deliverable) + '<div>' + ui.statusPill(S.reqState(r.next).key, S.reqState(r.next).label) + '</div>' : '<span class="muted">-</span>' },
           { label: 'Data quality', num: true, html: (r) => r.qual === null ? '<span class="muted">n/a</span>' : '<span class="' + (r.qual >= 95 ? 'txt-good' : r.qual >= 90 ? 'txt-warn' : 'txt-bad') + '">' + r.qual.toFixed(1) + '</span>' },
           { label: 'Status', html: (r) => ui.statusPill(r.g.status === 'Active' ? 'met' : 'near', r.g.status) }
         ], rows, { label: 'Grant portfolio' }) + '</div>';
@@ -320,7 +320,7 @@
       const series = seriesFor(m, gran);
       const f = S.favorable(m, a.actual, a.target);
       return '<article class="card measure-card" id="' + m.id + '" aria-labelledby="' + m.id + '-h"><div class="measure-head"><div><h2 class="h3" id="' + m.id + '-h">' + esc(m.name) + '</h2><p class="muted small">' + esc(m.id) + ' · Objective ' + esc(m.objectiveId) + ' · ' + (m.direction === 'up' ? 'Higher is better' : 'Lower is better') + ' · ' + esc(m.frequency) + ' · Source: ' + esc(m.source) + '</p></div><div class="measure-summary"><span class="big-num">' + U.fmtNum(a.actual, m.unit) + '</span><span class="muted small">target ' + U.fmtNum(a.target, m.unit) + (f !== null ? ' · ' + (f >= 0 ? '+' : '') + f.toFixed(1) + '%' : '') + '</span>' + ui.measureStatus(s) + (a.n < a.expected ? '<span class="pill pill-near">' + (a.expected - a.n) + ' month(s) missing</span>' : '') + '</div></div>' +
-        ui.chartFig('mc-' + m.id, m.name + ' — actual vs target by ' + gran, 'Bars show actual values, line shows target.', [{ label: gran === 'month' ? 'Month' : 'Quarter', get: (r) => r.label }, { label: 'Actual', num: true, get: (r) => U.fmtNum(r.actual, m.unit) }, { label: 'Target', num: true, get: (r) => U.fmtNum(r.target, m.unit) }, { label: 'Status', get: (r) => S.status(m, r.actual, r.target).label }], series, 220) +
+        ui.chartFig('mc-' + m.id, m.name + ' - actual vs target by ' + gran, 'Bars show actual values, line shows target.', [{ label: gran === 'month' ? 'Month' : 'Quarter', get: (r) => r.label }, { label: 'Actual', num: true, get: (r) => U.fmtNum(r.actual, m.unit) }, { label: 'Target', num: true, get: (r) => U.fmtNum(r.target, m.unit) }, { label: 'Status', get: (r) => S.status(m, r.actual, r.target).label }], series, 220) +
         '<div class="measure-foot"><button type="button" class="btn btn-ghost btn-sm" data-def="' + esc(m.definition + ' Numerator: ' + m.numerator + '. Denominator: ' + m.denominator + '. ' + S.aggRule(m) + ' Status: On target when favorable variance >= 0; Near target within ' + S.get().settings.varianceThreshold / 2 + '%; otherwise Below target.') + '">' + ui.icon('info') + 'How this is calculated</button>' +
         (canEdit ? '<button type="button" class="btn btn-ghost btn-sm" data-edit-value="' + m.id + '">Update a monthly value</button><button type="button" class="btn btn-ghost btn-sm" data-edit-target="' + m.id + '">Edit target</button>' : ui.lockNote('perf.manage')) + '</div></article>';
     }).join('');
@@ -353,7 +353,7 @@
     return '<div class="card"><div class="card-head"><h2 class="h3">Milestones</h2></div>' + ui.table([
       { label: 'Milestone', get: (m) => m.name },
       { label: 'Due', get: (m) => U.fmtDate(m.due) },
-      { label: 'Completed', get: (m) => m.done ? U.fmtDate(m.done) : '—' },
+      { label: 'Completed', get: (m) => m.done ? U.fmtDate(m.done) : '-' },
       { label: 'Status', html: (m) => ui.statusPill(/Complete \(late/.test(m.status) ? 'late' : /Complete/.test(m.status) ? 'met' : m.status === 'On track' ? 'upcoming' : m.status === 'At risk' ? 'near' : 'below', m.status) },
       { label: '', html: (m) => canEdit && !m.done ? '<button type="button" class="btn btn-ghost btn-sm" data-ms="' + m.id + '">Update</button>' : '' }
     ], mls, { label: 'Milestones' }) + '</div>' +
@@ -389,7 +389,7 @@
       { label: 'Corrective action', get: (c) => c.action },
       { label: 'Owner', get: (c) => S.userName(c.owner) },
       { label: 'Due', html: (c) => '<span class="' + (c.status !== 'Closed' && c.due < GT.DEMO_TODAY ? 'txt-bad' : '') + '">' + U.fmtDate(c.due) + '</span>' },
-      { label: 'Follow-up', get: (c) => c.followUp ? U.fmtDate(c.followUp) : (c.closed ? 'Closed ' + U.fmtDate(c.closed) : '—') },
+      { label: 'Follow-up', get: (c) => c.followUp ? U.fmtDate(c.followUp) : (c.closed ? 'Closed ' + U.fmtDate(c.closed) : '-') },
       { label: 'Status', html: (c) => ui.statusPill(c.status === 'Closed' ? 'met' : c.status === 'Pending verification' ? 'review' : c.status === 'In progress' ? 'upcoming' : 'near', c.status) },
       { label: '', html: (c) => canEdit ? '<button type="button" class="btn btn-ghost btn-sm" data-ca="' + c.id + '">Edit</button>' : '' }
     ], cas, { label: 'Corrective actions' }) + '</div>';
@@ -403,7 +403,7 @@
       return r;
     });
     const cols = [{ label: 'Measure', html: (r) => esc(r.m.name) + '<div class="muted small">' + (r.m.agg === 'sum' ? 'Period total' : 'Period mean') + '</div>' }];
-    fys.forEach((f) => cols.push({ label: f.id, num: true, html: (r) => { const a = r[f.id]; if (a.actual === null) return '<span class="muted">—</span>'; const s = S.status(r.m, a.actual, a.target); return U.fmtNum(a.actual, r.m.unit) + '<div class="muted small">target ' + U.fmtNum(a.target, r.m.unit) + '</div>' + ui.measureStatus(s); } }));
+    fys.forEach((f) => cols.push({ label: f.id, num: true, html: (r) => { const a = r[f.id]; if (a.actual === null) return '<span class="muted">-</span>'; const s = S.status(r.m, a.actual, a.target); return U.fmtNum(a.actual, r.m.unit) + '<div class="muted small">target ' + U.fmtNum(a.target, r.m.unit) + '</div>' + ui.measureStatus(s); } }));
     const sub = reqs.filter((r) => r.status === 'Submitted');
     return '<div class="callout">' + ui.icon('info') + '<div>Historical grant-period reporting: values are recomputed from stored monthly data using the same definitions, so prior-period figures are reproducible. Locked periods (FY2025, FY2026) cannot be edited without an administrator unlock, which is audited.</div></div><div class="card pad0">' + ui.table(cols, rows, { label: 'Grant-period history' }) + '</div>' +
       '<div class="card"><h2 class="h3">Submission history</h2>' + ui.table([{ label: 'Deliverable', get: (r) => r.deliverable }, { label: 'Due', get: (r) => U.fmtDate(r.due) }, { label: 'Submitted', get: (r) => U.fmtDate(r.submitted) }, { label: 'Authorized by', get: (r) => S.userName(r.submittedBy) }, { label: 'On time', html: (r) => r.submitted <= r.due ? ui.statusPill('met', 'On time') : ui.statusPill('late', (U.daysBetween(r.due, r.submitted)) + ' days late') }], sub, { label: 'Submission history', empty: 'No submissions recorded yet.' }) + '</div>';
@@ -448,7 +448,7 @@
     const m = S.measure(mid);
     const cur = st.varianceExplanations[key];
     ui.modal({
-      title: 'Variance explanation — ' + m.name + ', ' + U.monthLabel(ym, true),
+      title: 'Variance explanation - ' + m.name + ', ' + U.monthLabel(ym, true),
       body: '<p class="small">Actual <strong>' + U.fmtNum(m.data[ym], m.unit) + '</strong> vs target <strong>' + U.fmtNum(m.targets[ym], m.unit) + '</strong>. Explain the cause and any planned response; this text appears verbatim in the performance report.</p><div class="field"><label for="v-text">Explanation (required)</label><textarea id="v-text" rows="4">' + esc(cur ? cur.text : '') + '</textarea><p class="field-error" id="v-err" role="alert" hidden>An explanation of at least 20 characters is required.</p></div>',
       actions: [{ label: 'Cancel' }, { label: 'Save explanation', cls: 'btn-primary', onClick: (close, root) => {
         const v = root.querySelector('#v-text').value.trim();
@@ -462,7 +462,7 @@
   }
   function targetModal(m) {
     ui.modal({
-      title: 'Edit target — ' + m.name,
+      title: 'Edit target - ' + m.name,
       body: '<div class="field"><label for="t-val">Monthly target (' + esc(m.unit) + ') for open period FY2027</label><input id="t-val" type="number" step="any" value="' + m.target + '"></div><div class="field"><label for="t-why">Reason / authority (required)</label><input id="t-why" placeholder="e.g., Approved continuation application, NoA revision"></div><p class="muted small">Targets in locked periods are not changed. The change is recorded in the audit trail.</p>',
       actions: [{ label: 'Cancel' }, { label: 'Save target', cls: 'btn-primary', onClick: (c, root) => {
         const v = parseFloat(root.querySelector('#t-val').value);
@@ -478,9 +478,9 @@
     });
   }
   function valueModal(m) {
-    const opts = Object.keys(m.data).filter((ym) => ym >= '2026-09').map((ym) => '<option value="' + ym + '">' + U.monthLabel(ym, true) + (m.data[ym] === null ? ' (missing)' : ' — ' + m.data[ym]) + '</option>').join('');
+    const opts = Object.keys(m.data).filter((ym) => ym >= '2026-09').map((ym) => '<option value="' + ym + '">' + U.monthLabel(ym, true) + (m.data[ym] === null ? ' (missing)' : ' - ' + m.data[ym]) + '</option>').join('');
     ui.modal({
-      title: 'Update monthly value — ' + m.name,
+      title: 'Update monthly value - ' + m.name,
       body: '<div class="field"><label for="mv-m">Month (open period only)</label><select id="mv-m">' + opts + '</select></div><div class="field"><label for="mv-v">Value (' + esc(m.unit) + ')</label><input id="mv-v" type="number" step="any"></div><div class="field"><label for="mv-r">Source / reason (required)</label><input id="mv-r" placeholder="e.g., Telephony KPI file received 12/04"></div>',
       actions: [{ label: 'Cancel' }, { label: 'Save value', cls: 'btn-primary', onClick: (c, root) => {
         const ym = root.querySelector('#mv-m').value;

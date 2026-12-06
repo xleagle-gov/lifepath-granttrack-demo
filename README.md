@@ -4,7 +4,7 @@
 
 GrantTrack is a grant data-management, performance-monitoring and compliance platform. This build is the working demonstration requested in the RFP's evaluation of "Data management platform functionality and technical capability": every requirement in Appendix A (Technical Compliance Matrix) maps to a feature you can use in the browser.
 
-> **All data is fictional.** Grants, award numbers, staff names, client IDs and values are invented sample de-identified data. Every screen shows a "Sample de-identified demonstration data" badge. No LifePath data or logos are used.
+> **All data is fictional.** Grants, award numbers, staff names, client IDs and values are invented sample data. Every screen shows a "Sample fictional demonstration data" badge. No LifePath data or logos are used.
 
 ## How to run
 

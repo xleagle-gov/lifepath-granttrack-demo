@@ -85,7 +85,7 @@
       const g = S.grant(form.grantId);
       const can = S.can('data.enter');
       const recs = st.records.filter((r) => r.formId === form.id).slice(-12).reverse();
-      return ui.pageHead('New record — ' + form.name, esc(g.code) + ' · Form v' + form.version + ' · Required fields marked <span class="req">*</span>', '', [{ label: 'Data entry', href: '#/entry' }, { label: form.name }]) +
+      return ui.pageHead('New record - ' + form.name, esc(g.code) + ' · Form v' + form.version + ' · Required fields marked <span class="req">*</span>', '', [{ label: 'Data entry', href: '#/entry' }, { label: form.name }]) +
         '<div class="grid-entry"><section class="card" aria-labelledby="entry-h"><h2 class="h3" id="entry-h">Record details</h2>' +
           (can ? '' : '<div class="callout warn">' + ui.icon('lock') + '<div>Your role can view this form but cannot save records. ' + ui.lockNote('data.enter') + '</div></div>') +
           '<div id="err-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>' +
@@ -124,7 +124,7 @@
         if (errs.length || warns.length) {
           sum.hidden = false;
           sum.className = 'error-summary' + (errs.length ? '' : ' warn');
-          sum.innerHTML = '<h3>' + (errs.length ? errs.length + ' validation error' + (errs.length > 1 ? 's' : '') + ' — record not saved' : warns.length + ' warning' + (warns.length > 1 ? 's' : '') + ' — review before saving') + '</h3><ul>' + issues.map((i) => '<li><a href="#fld-' + i.field + '" data-focus="fld-' + i.field + '"><span class="rk rk-' + i.rule + '">' + esc(i.rule) + '</span> ' + esc(i.msg) + '</a></li>').join('') + '</ul>' + (!errs.length ? '<button type="button" class="btn btn-sm" id="btn-save-warn">Save with documented warning</button>' : '');
+          sum.innerHTML = '<h3>' + (errs.length ? errs.length + ' validation error' + (errs.length > 1 ? 's' : '') + ' - record not saved' : warns.length + ' warning' + (warns.length > 1 ? 's' : '') + ' - review before saving') + '</h3><ul>' + issues.map((i) => '<li><a href="#fld-' + i.field + '" data-focus="fld-' + i.field + '"><span class="rk rk-' + i.rule + '">' + esc(i.rule) + '</span> ' + esc(i.msg) + '</a></li>').join('') + '</ul>' + (!errs.length ? '<button type="button" class="btn btn-sm" id="btn-save-warn">Save with documented warning</button>' : '');
           sum.focus();
           sum.querySelectorAll('[data-focus]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); const t = document.getElementById(a.dataset.focus); if (t) t.focus(); }));
           const sw = document.getElementById('btn-save-warn');
@@ -187,10 +187,10 @@
     const issues = S.recordIssues(rec);
     const can = S.can('data.correct') && !rec.voided;
     ui.modal({
-      title: rec.id + ' — ' + form.name, wide: true,
+      title: rec.id + ' - ' + form.name, wide: true,
       body: (issues.length ? '<div class="error-summary"><h3>' + issues.length + ' issue(s) on this record</h3><ul>' + issues.map((i) => '<li><span class="rk rk-' + i.rule + '">' + esc(i.rule) + '</span> ' + esc(i.msg) + '</li>').join('') + '</ul></div>' : '<div class="callout ok">' + ui.icon('check') + '<div>Record passes all validation rules.</div></div>') +
         '<form id="corr-form" novalidate><div class="form-grid">' + form.fields.map((f) => renderField(f, rec.values[f.key], { prefix: 'cf', hidden: !S.isVisible(f, rec.values), disabled: !can })).join('') + '</div>' +
-        (can ? '<div class="field"><label for="cf-reason">Reason for correction (required — documented in correction log and audit trail)</label><input id="cf-reason" placeholder="e.g., Verified against signed progress note dated 11/14"></div>' : '<p class="small">' + (rec.voided ? 'Voided records are read-only.' : ui.lockNote('data.correct')) + '</p>') + '</form>' +
+        (can ? '<div class="field"><label for="cf-reason">Reason for correction (required - documented in correction log and audit trail)</label><input id="cf-reason" placeholder="e.g., Verified against signed progress note dated 11/14"></div>' : '<p class="small">' + (rec.voided ? 'Voided records are read-only.' : ui.lockNote('data.correct')) + '</p>') + '</form>' +
         '<h3 class="h4">Correction history</h3>' + ui.table([{ label: 'When', get: (c) => U.fmtTs(c.ts) }, { label: 'By', get: (c) => S.userName(c.by) }, { label: 'Field', get: (c) => S.fieldLabel(form, c.field) }, { label: 'Old', get: (c) => c.old }, { label: 'New', get: (c) => c.new }, { label: 'Reason', get: (c) => c.reason }], rec.corrections, { label: 'Correction history', empty: 'No corrections recorded.' }) +
         '<p class="muted small">Entered ' + U.fmtTs(rec.createdAt) + ' by ' + esc(S.userName(rec.createdBy)) + (rec.voided ? ' · Voided: ' + esc(rec.voidReason || '') : '') + '</p>',
       onOpen: (root) => {
@@ -216,7 +216,7 @@
         if (!Object.keys(changed).length) { ui.toast('No changes to save', 'error'); return false; }
         S.correctRecord(rec, changed, reason);
         const remaining = S.recordIssues(rec);
-        ui.toast('Correction saved' + (remaining.length ? ' — ' + remaining.length + ' issue(s) remain' : ' — record now valid'));
+        ui.toast('Correction saved' + (remaining.length ? ' - ' + remaining.length + ' issue(s) remain' : ' - record now valid'));
         GT.app.render();
       } }] : [{ label: 'Close', cls: 'btn-primary' }]
     });
@@ -258,7 +258,7 @@
           '</div>' + (editKey === f.key && can ? fieldEditor(f) : '') + '</li>';
       }).join('');
       const changed = JSON.stringify(draft) !== JSON.stringify(form);
-      return ui.pageHead('Form builder — ' + form.name, esc(S.grant(form.grantId).code) + ' · Published v' + form.version + (changed ? ' · <strong class="txt-warn">Unpublished changes</strong>' : ''),
+      return ui.pageHead('Form builder - ' + form.name, esc(S.grant(form.grantId).code) + ' · Published v' + form.version + (changed ? ' · <strong class="txt-warn">Unpublished changes</strong>' : ''),
         can ? '<button type="button" class="btn" id="btn-discard"' + (changed ? '' : ' disabled') + '>Discard changes</button><button type="button" class="btn btn-primary" id="btn-publish"' + (changed ? '' : ' disabled') + '>Publish v' + (form.version + 1) + '</button>' : ui.lockNote('forms.build'),
         [{ label: 'Form builder', href: '#/forms' }, { label: form.name }]) +
         '<div class="grid-builder"><div>' +
@@ -529,7 +529,7 @@
   function reportHtml(rep, form) {
     return '<section class="card" id="imp-report" tabindex="-1" aria-labelledby="rep-h"><div class="card-head"><h2 class="h3" id="rep-h">Validation report</h2><button type="button" class="btn btn-ghost btn-sm" id="btn-imp-report">' + ui.icon('download') + 'Download report (CSV)</button></div>' +
       '<div class="kpi-grid kpi-4">' + ui.kpi({ label: 'Rows checked', value: rep.rows.length }) + ui.kpi({ label: 'Valid', value: rep.valid, tone: 'good' }) + ui.kpi({ label: 'Warnings', value: rep.warn, tone: rep.warn ? 'warn' : '' }) + ui.kpi({ label: 'Errors (incl. duplicates)', value: rep.err, sub: rep.dup + ' duplicate(s)', tone: rep.err ? 'bad' : '' }) + '</div>' +
-      ui.table([{ label: 'Row', num: true, get: (r) => r.n }, { label: form.fields[0].label, get: (r) => r.vals[form.fields[0].key] }, { label: 'Status', html: (r) => ui.statusPill(r.status === 'Valid' ? 'met' : r.status === 'Warning' ? 'near' : 'below', r.status) }, { label: 'Issues', html: (r) => r.issues.length ? '<ul class="issue-ul">' + r.issues.map((i) => '<li><span class="rk rk-' + i.rule + '">' + esc(i.rule) + '</span> ' + esc(i.msg) + '</li>').join('') + '</ul>' : '<span class="muted">—</span>' }], rep.rows, { label: 'Validation report rows' }) +
+      ui.table([{ label: 'Row', num: true, get: (r) => r.n }, { label: form.fields[0].label, get: (r) => r.vals[form.fields[0].key] }, { label: 'Status', html: (r) => ui.statusPill(r.status === 'Valid' ? 'met' : r.status === 'Warning' ? 'near' : 'below', r.status) }, { label: 'Issues', html: (r) => r.issues.length ? '<ul class="issue-ul">' + r.issues.map((i) => '<li><span class="rk rk-' + i.rule + '">' + esc(i.rule) + '</span> ' + esc(i.msg) + '</li>').join('') + '</ul>' : '<span class="muted">-</span>' }], rep.rows, { label: 'Validation report rows' }) +
       '<div class="row-gap">' + ui.btn({ label: 'Import ' + (rep.valid + rep.warn) + ' valid rows (skip errors)', id: 'btn-imp-valid', cls: 'btn-primary', perm: 'data.import' }) + ui.btn({ label: 'Import all ' + rep.rows.length + ' rows and flag exceptions', id: 'btn-imp-all', perm: 'data.import' }) + '</div><p class="muted small">Rows with errors that are imported are flagged as exceptions in the Data quality report and must be corrected with a documented reason.</p></section>';
   }
   function doImport(form, all) {
@@ -642,7 +642,7 @@
     const sm = st.sampling;
     return '<div class="grid-2"><div class="card"><h2 class="h3">Sampling methodology</h2><ul class="bullets"><li>Each quarter a simple random sample of <strong>10% of active records (minimum 10, maximum 30)</strong> is drawn per grant using a recorded seed so the draw is reproducible.</li><li>Each sampled record is reconciled to source documentation (progress note, IFSP, dispatch log). Discrepancies are corrected with a documented reason and counted toward the accuracy finding.</li><li>Discrepancy rate above 5% triggers an expanded sample and a corrective action.</li><li>Results are reported in the quarterly data quality report and retained for audit and monitoring visits.</li></ul></div>' +
       '<div class="card"><h2 class="h3">Last sample</h2><dl class="facts"><dt>Drawn</dt><dd>' + U.fmtDate(sm.lastDrawn) + '</dd><dt>Sample size</dt><dd>' + sm.size + '</dd><dt>Reconciled</dt><dd>' + sm.reconciled + '</dd><dt>Discrepancies</dt><dd>' + sm.discrepancies + ' (' + (sm.size ? (sm.discrepancies / sm.size * 100).toFixed(0) : 0) + '%)</dd><dt>Note</dt><dd>' + esc(sm.note) + '</dd></dl>' + ui.btn({ label: 'Draw new sample', id: 'btn-draw', cls: 'btn-primary', perm: 'data.correct' }) + '</div></div>' +
-      (sample ? '<div class="card"><div class="card-head"><h2 class="h3">Current sample — seed ' + sample.seed + ' · ' + sample.recs.length + ' records</h2></div>' + ui.table([{ label: 'Record', html: (r) => '<button type="button" class="btn-link" data-fix="' + r.id + '">' + esc(r.id) + '</button>' }, { label: 'Form', get: (r) => S.form(r.formId).name }, { label: 'Date', get: (r) => U.fmtDate(r.values.service_date) }, { label: 'Reconciliation result', html: (r) => '<label class="sr-only" for="sm-' + r.id + '">Result for ' + r.id + '</label><select id="sm-' + r.id + '" data-sm="' + r.id + '"><option>Matches source</option><option>Discrepancy</option><option>Source not located</option></select>' }], sample.recs, { label: 'Sample records' }) + '<div class="row-gap"><button type="button" class="btn btn-primary" id="btn-save-sample">Save reconciliation results</button></div></div>' : '');
+      (sample ? '<div class="card"><div class="card-head"><h2 class="h3">Current sample - seed ' + sample.seed + ' · ' + sample.recs.length + ' records</h2></div>' + ui.table([{ label: 'Record', html: (r) => '<button type="button" class="btn-link" data-fix="' + r.id + '">' + esc(r.id) + '</button>' }, { label: 'Form', get: (r) => S.form(r.formId).name }, { label: 'Date', get: (r) => U.fmtDate(r.values.service_date) }, { label: 'Reconciliation result', html: (r) => '<label class="sr-only" for="sm-' + r.id + '">Result for ' + r.id + '</label><select id="sm-' + r.id + '" data-sm="' + r.id + '"><option>Matches source</option><option>Discrepancy</option><option>Source not located</option></select>' }], sample.recs, { label: 'Sample records' }) + '<div class="row-gap"><button type="button" class="btn btn-primary" id="btn-save-sample">Save reconciliation results</button></div></div>' : '');
   }
   function drawSample(ids) {
     const st = S.get();
@@ -670,7 +670,7 @@
   function ackModal(recId, key) {
     const rec = S.get().records.find((r) => r.id === recId);
     ui.modal({
-      title: 'Document exception — ' + recId,
+      title: 'Document exception - ' + recId,
       body: '<p class="small">Warnings can be accepted as documented exceptions when the source record confirms the value is correct (e.g., a late entry with an approved reason).</p><div class="field"><label for="ack-note">Justification (required)</label><textarea id="ack-note" rows="3"></textarea></div>',
       actions: [{ label: 'Cancel' }, { label: 'Document exception', cls: 'btn-primary', onClick: (c, root) => {
         const note = root.querySelector('#ack-note').value.trim();

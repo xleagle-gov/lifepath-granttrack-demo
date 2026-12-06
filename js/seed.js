@@ -54,10 +54,10 @@
           ['O3', 'Reduce wait time from first contact to first clinical appointment.']
         ],
         measures: [
-          ['M1', 'O1', 'Unique clients served', 'count', 'sum', 'up', 180, 141, 196, 11, 0, 'Distinct client IDs with at least one billable CCBHC encounter in the month.', 'Distinct client_id on valid encounters', '—', 'CCBHC Client Service Encounter form'],
+          ['M1', 'O1', 'Unique clients served', 'count', 'sum', 'up', 180, 141, 196, 11, 0, 'Distinct client IDs with at least one billable CCBHC encounter in the month.', 'Distinct client_id on valid encounters', '-', 'CCBHC Client Service Encounter form'],
           ['M2', 'O2', 'Adult suicide risk screening rate', '%', 'avg', 'up', 90, 82, 93, 2.2, 1, 'Share of adult encounters where a standardized suicide risk screen (C-SSRS) was completed.', 'Encounters with suicide_screen_done = Yes', 'All adult encounters', 'CCBHC Client Service Encounter form'],
           ['M3', 'O2', 'Follow-up within 7 days of psychiatric discharge', '%', 'avg', 'up', 75, 60, 70, 3.5, 1, 'Share of psychiatric inpatient discharges with an outpatient follow-up visit within 7 days (HEDIS FUH-7 analog).', 'Discharges with follow-up <= 7 days', 'Psychiatric discharges', 'Hospital discharge feed + encounters'],
-          ['M4', 'O3', 'Median days to first appointment', 'days', 'avg', 'down', 10, 16, 9, 1.2, 1, 'Median calendar days from first contact to first clinical appointment for new clients.', 'Median(first_appt - first_contact)', '—', 'Scheduling extract']
+          ['M4', 'O3', 'Median days to first appointment', 'days', 'avg', 'down', 10, 16, 9, 1.2, 1, 'Median calendar days from first contact to first clinical appointment for new clients.', 'Median(first_appt - first_contact)', '-', 'Scheduling extract']
         ]
       },
       {
@@ -71,8 +71,8 @@
         ],
         measures: [
           ['M5', 'O1', '988 contacts answered in-state', '%', 'avg', 'up', 90, 86, 92.5, 1.3, 1, 'Share of 988 contacts routed to the center that were answered in-state (not rolled over to national backup).', 'Contacts answered in-state', 'Contacts routed', 'Telephony vendor monthly KPI file'],
-          ['M8', 'O1', '988 contacts received', 'count', 'sum', 'up', 650, 540, 705, 30, 0, 'Total calls, texts and chats routed to the center.', 'Routed contacts', '—', 'Telephony vendor monthly KPI file'],
-          ['M6', 'O2', 'Median mobile crisis response time', 'min', 'avg', 'down', 60, 74, 57, 4, 0, 'Median minutes from dispatch to arrival on scene for mobile crisis episodes.', 'Median(arrival - dispatch)', '—', 'Mobile Crisis Outreach Episode form'],
+          ['M8', 'O1', '988 contacts received', 'count', 'sum', 'up', 650, 540, 705, 30, 0, 'Total calls, texts and chats routed to the center.', 'Routed contacts', '-', 'Telephony vendor monthly KPI file'],
+          ['M6', 'O2', 'Median mobile crisis response time', 'min', 'avg', 'down', 60, 74, 57, 4, 0, 'Median minutes from dispatch to arrival on scene for mobile crisis episodes.', 'Median(arrival - dispatch)', '-', 'Mobile Crisis Outreach Episode form'],
           ['M7', 'O2', 'Crisis episodes resolved without ED or inpatient', '%', 'avg', 'up', 70, 63, 66, 2.6, 1, 'Share of mobile crisis episodes with a community disposition (no ED transport, inpatient admission or arrest).', 'Episodes with community disposition', 'All closed episodes', 'Mobile Crisis Outreach Episode form']
         ]
       },
@@ -86,7 +86,7 @@
           ['O2', 'Reduce recidivism among enrolled participants.']
         ],
         measures: [
-          ['M9', 'O1', 'New participants enrolled', 'count', 'sum', 'up', 25, 18, 27, 2.5, 0, 'Participants with a completed enrollment record in the month.', 'Enrollment records', '—', 'Justice-Involved Participant Enrollment form'],
+          ['M9', 'O1', 'New participants enrolled', 'count', 'sum', 'up', 25, 18, 27, 2.5, 0, 'Participants with a completed enrollment record in the month.', 'Enrollment records', '-', 'Justice-Involved Participant Enrollment form'],
           ['M10', 'O1', 'Engaged in treatment within 30 days of release', '%', 'avg', 'up', 80, 70, 82, 3, 1, 'Share of participants released in the month with a treatment encounter within 30 days of release.', 'Participants with encounter <= 30 days', 'Participants released', 'Enrollment form + encounters'],
           ['M11', 'O2', 'Re-arrest within 6 months of enrollment', '%', 'avg', 'down', 15, 22, 17, 1.6, 1, 'Share of the 6-month-prior enrollment cohort with a new booking (rolling cohort).', 'Cohort members re-booked', 'Cohort enrolled 6 months prior', 'County jail booking match (data use agreement)']
         ]
@@ -101,9 +101,9 @@
           ['O2', 'Increase access to medications for opioid use disorder (MOUD) and recovery supports.']
         ],
         measures: [
-          ['M12', 'O1', 'Naloxone kits distributed', 'count', 'sum', 'up', 300, 215, 342, 22, 0, 'Two-dose naloxone kits distributed to individuals or community partners.', 'Kits distributed', '—', 'Distribution log'],
-          ['M13', 'O2', 'Individuals initiated on MOUD', 'count', 'sum', 'up', 20, 12, 17, 2, 0, 'Individuals with first MOUD prescription or dose in the month.', 'MOUD initiations', '—', 'Prescriber referral log'],
-          ['M14', 'O2', 'Peer recovery support contacts', 'count', 'sum', 'up', 150, 128, 166, 9, 0, 'Documented peer recovery coach contacts (in person or telehealth).', 'Peer contacts', '—', 'Peer contact log']
+          ['M12', 'O1', 'Naloxone kits distributed', 'count', 'sum', 'up', 300, 215, 342, 22, 0, 'Two-dose naloxone kits distributed to individuals or community partners.', 'Kits distributed', '-', 'Distribution log'],
+          ['M13', 'O2', 'Individuals initiated on MOUD', 'count', 'sum', 'up', 20, 12, 17, 2, 0, 'Individuals with first MOUD prescription or dose in the month.', 'MOUD initiations', '-', 'Prescriber referral log'],
+          ['M14', 'O2', 'Peer recovery support contacts', 'count', 'sum', 'up', 150, 128, 166, 9, 0, 'Documented peer recovery coach contacts (in person or telehealth).', 'Peer contacts', '-', 'Peer contact log']
         ]
       },
       {
@@ -116,7 +116,7 @@
           ['O2', 'Meet federal Part C timeliness compliance indicators (100% targets).']
         ],
         measures: [
-          ['M15', 'O1', 'Children with an active IFSP', 'count', 'avg', 'up', 420, 396, 436, 6, 0, 'Point-in-time count of children with an active Individualized Family Service Plan at month end.', 'Active IFSPs at month end', '—', 'ECI Referral & IFSP Timeline form'],
+          ['M15', 'O1', 'Children with an active IFSP', 'count', 'avg', 'up', 420, 396, 436, 6, 0, 'Point-in-time count of children with an active Individualized Family Service Plan at month end.', 'Active IFSPs at month end', '-', 'ECI Referral & IFSP Timeline form'],
           ['M16', 'O2', 'Initial IFSP within 45 days of referral', '%', 'avg', 'up', 100, 95.5, 99.2, 0.9, 1, 'Federal Indicator 7: share of initial IFSPs held within 45 days of referral (documented family delays excluded).', 'Timely initial IFSPs', 'Initial IFSPs held', 'ECI Referral & IFSP Timeline form'],
           ['M17', 'O2', 'Services began within 28 days of IFSP', '%', 'avg', 'up', 100, 97, 99.8, 0.8, 1, 'Federal Indicator 1: share of new services that started within 28 days of family consent.', 'Timely service starts', 'New services', 'ECI Referral & IFSP Timeline form'],
           ['M18', 'O2', 'Timely transition conference', '%', 'avg', 'up', 100, 93, 98, 1.4, 1, 'Federal Indicator 8C: transition conference held at least 90 days before the third birthday.', 'Timely conferences', 'Children exiting at age 3', 'ECI case management extract']
@@ -132,8 +132,8 @@
           ['O2', 'Ensure timely follow-up after every crisis episode.']
         ],
         measures: [
-          ['M19', 'O1', 'Crisis respite days provided', 'count', 'sum', 'up', 90, 70, 97, 6, 0, 'Bed-days of out-of-home crisis respite delivered.', 'Respite bed-days', '—', 'Respite census'],
-          ['M21', 'O1', 'Individuals served', 'count', 'sum', 'up', 40, 33, 43, 2.5, 0, 'Distinct individuals receiving crisis intervention or respite.', 'Distinct individuals', '—', 'Crisis episode log'],
+          ['M19', 'O1', 'Crisis respite days provided', 'count', 'sum', 'up', 90, 70, 97, 6, 0, 'Bed-days of out-of-home crisis respite delivered.', 'Respite bed-days', '-', 'Respite census'],
+          ['M21', 'O1', 'Individuals served', 'count', 'sum', 'up', 40, 33, 43, 2.5, 0, 'Distinct individuals receiving crisis intervention or respite.', 'Distinct individuals', '-', 'Crisis episode log'],
           ['M20', 'O2', 'Crisis follow-up within 72 hours', '%', 'avg', 'up', 95, 89, 96, 1.6, 1, 'Share of closed crisis episodes with a documented follow-up contact within 72 hours.', 'Episodes with follow-up <= 72h', 'Closed episodes', 'Crisis episode log']
         ]
       },
@@ -551,7 +551,7 @@
         { id: 'I2', name: 'Telephony KPI file (988)', method: 'CSV upload (monthly)', direction: 'Inbound', endpoint: 'Manual import screen', status: 'Active (manual)', mapping: 'M5, M8' },
         { id: 'I3', name: 'State ECI data system', method: 'CSV export (state template)', direction: 'Outbound', endpoint: 'Download -> state portal (Center submits)', status: 'Active', mapping: 'F3' },
         { id: 'I4', name: 'Reporting / BI tools', method: 'REST API (read-only, OAuth 2.0 client credentials)', direction: 'Outbound', endpoint: 'https://api.granttrack.example/v1/', status: 'Available - not enabled', mapping: 'All measures' },
-        { id: 'I5', name: 'Center general ledger', method: 'CSV (monthly) - reference only', direction: 'Inbound', endpoint: 'sftp://transfer.center.example/granttrack/finance/', status: 'Not configured', mapping: '—' }
+        { id: 'I5', name: 'Center general ledger', method: 'CSV (monthly) - reference only', direction: 'Inbound', endpoint: 'sftp://transfer.center.example/granttrack/finance/', status: 'Not configured', mapping: '-' }
       ],
       mapping: [
         { source: 'PAT_MRN_SYNTH', target: 'client_id', transform: 'Prefix "C-" + 5-digit synthetic ID', form: 'F1' },

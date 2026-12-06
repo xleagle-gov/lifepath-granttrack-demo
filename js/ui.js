@@ -74,7 +74,7 @@
   ];
 
   ui.sampleBadge = function () {
-    return '<span class="sample-badge" title="All names, IDs and values are fictional">' + ui.icon('shield') + 'Sample de-identified demonstration data</span>';
+    return '<span class="sample-badge" title="All names, IDs and values are fictional">' + ui.icon('shield') + 'Sample fictional demonstration data</span>';
   };
 
   ui.renderShell = function (active) {
@@ -114,7 +114,7 @@
           '</div>' +
         '</header>' +
         '<main id="main" tabindex="-1"></main>' +
-        '<footer class="app-footer" role="contentinfo"><div><strong>GrantTrack</strong> by XL Eagle LLC · Prepared for LifePath Systems — ADMIN-2027-RFP-002 · Demonstration build</div><div>' + ui.sampleBadge() + ' <a href="#/accessibility">Accessibility statement</a></div></footer>' +
+        '<footer class="app-footer" role="contentinfo"><div><strong>GrantTrack</strong> by XL Eagle LLC · Prepared for LifePath Systems - ADMIN-2027-RFP-002 · Demonstration build</div><div>' + ui.sampleBadge() + ' <a href="#/accessibility">Accessibility statement</a></div></footer>' +
       '</div></div>' +
       '<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>';
   };
@@ -274,6 +274,6 @@
 
   ui.grantOptions = function (selected, includeAll) {
     return (includeAll ? '<option value="all"' + (selected === 'all' ? ' selected' : '') + '>All visible grants</option>' : '') +
-      S.visibleGrants().map((g) => '<option value="' + g.id + '"' + (g.id === selected ? ' selected' : '') + '>' + esc(g.code + ' — ' + g.name) + '</option>').join('');
+      S.visibleGrants().map((g) => '<option value="' + g.id + '"' + (g.id === selected ? ' selected' : '') + '>' + esc(g.code + ' - ' + g.name) + '</option>').join('');
   };
 })();

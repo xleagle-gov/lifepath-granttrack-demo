@@ -37,7 +37,7 @@
     if (p.route === 'signin') {
       app.innerHTML = view.render(p);
       view.mount(p);
-      document.title = 'Sign in — GrantTrack';
+      document.title = 'Sign in - GrantTrack';
       lastRoute = 'signin';
       return;
     }
@@ -57,7 +57,7 @@
     }
     bindShell();
     const h1 = main.querySelector('h1');
-    document.title = (h1 ? h1.textContent + ' — ' : '') + 'GrantTrack';
+    document.title = (h1 ? h1.textContent + ' - ' : '') + 'GrantTrack';
     if (keepScroll) window.scrollTo(0, y);
     else {
       window.scrollTo(0, 0);
