@@ -178,7 +178,7 @@
     const gid = q.grant && S.grant(q.grant) ? q.grant : 'G1';
     const rows = dictRows(gid);
     return '<div class="toolbar"><label class="ctl inline"><span>Grant</span><select id="dd-grant">' + S.get().grants.map((g) => '<option value="' + g.id + '"' + (g.id === gid ? ' selected' : '') + '>' + esc(g.code) + '</option>').join('') + '</select></label><button type="button" class="btn btn-sm" id="btn-dd-csv">' + ui.icon('download') + 'CSV</button><button type="button" class="btn btn-sm" id="btn-dd-xlsx">' + ui.icon('download') + 'Excel</button><span class="muted small toolbar-note">' + rows.length + ' elements · generated from live form and measure configuration</span></div>' +
-      '<div class="card pad0">' + ui.table(DICT_COLS.slice(1).map((c) => ({ label: c.label, get: (r) => r[c.key] })), rows, { label: 'Data dictionary' }) + '</div>';
+      '<div class="card pad0">' + ui.table(DICT_COLS.slice(1).map((c) => ({ label: c.label, get: (r) => r[c.key] })), rows, { label: 'Data dictionary', cls: 'tbl-dict' }) + '</div>';
   }
   function aPeriods() {
     const st = S.get();
@@ -201,7 +201,7 @@
     const row = (label, ctl, note) => '<div class="sec-row"><div><strong>' + label + '</strong>' + (note ? '<div class="muted small">' + note + '</div>' : '') + '</div><div>' + ctl + '</div></div>';
     return '<div class="config-banner">' + ui.icon('shield') + '<span><strong>Demonstration of configuration - proposed production design.</strong> Values describe the proposed production environment and are not certifications held. Controls are finalized with Center IT security during implementation.</span></div>' +
       '<div class="grid-2"><section class="card"><h2 class="h3">Identity & access</h2>' +
-        row('Require multifactor authentication', '<label class="switch"><input type="checkbox" data-sec="mfaRequired"' + (s.mfaRequired ? ' checked' : '') + dis + '><span class="sr-only">Require MFA</span><span class="slider" aria-hidden="true"></span></label>', 'Enforced for all roles') +
+        row('Require multifactor authentication', '<label class="switch"><input type="checkbox" data-sec="mfaRequired"' + (s.mfaRequired ? ' checked' : '') + dis + '><span class="sr-only">Require MFA</span><span class="slider" aria-hidden="true"></span></label>', 'Enforced for all roles. Production sign-in: Center SSO, then a second factor (authenticator app or FIDO2 key). This evaluator demo uses a shared access password instead.') +
         row('MFA methods', esc(s.mfaMethods)) +
         row('Single sign-on', esc(s.sso)) +
         row('Session timeout (minutes)', '<label class="sr-only" for="sec-to">Session timeout minutes</label><input id="sec-to" type="number" min="5" max="120" class="w-sm" data-sec="sessionTimeout" value="' + s.sessionTimeout + '"' + dis + '>', 'Idle sessions are signed out (active in this demo)') +

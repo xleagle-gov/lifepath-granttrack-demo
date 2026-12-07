@@ -76,11 +76,11 @@
     return p ? p.roles.map(S.roleName).join(' or ') : '';
   };
 
-  S.signIn = function (userId) {
-    state.session = { userId, at: U.nowTs(), mfa: true, lastActive: Date.now() };
+  S.signIn = function (userId, how) {
+    state.session = { userId, at: U.nowTs(), mfa: false, demoAccess: true, lastActive: Date.now() };
     const u = S.user();
     u.lastLogin = U.nowTs();
-    S.audit('Sign in', 'Session', userId, '', '', '', 'MFA verified (authenticator app)');
+    S.audit('Sign in', 'Session', userId, '', '', '', how === 'auto' ? 'Evaluator demo access (automatic entry). Production: SSO with enforced MFA' : 'Evaluator demo access (password). Production: SSO with enforced MFA');
   };
   S.signOut = function (reason) {
     if (state.session) S.audit('Sign out', 'Session', state.session.userId, '', '', '', reason || 'User signed out');

@@ -7,70 +7,71 @@
 
   // =============== SIGN-IN ===============
   const ROLE_USER = { PS: 'u1', GM: 'u2', EX: 'u3', CA: 'u4', SA: 'u5' };
+  const DEMO_PASSWORD = '123';
+  const AUTO_SECONDS = 10;
+  let autoTimer = null;
+  function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+  function enterDemo(how) {
+    stopAuto();
+    if (S.user()) return;
+    S.signIn(ROLE_USER.EX, how);
+    location.hash = '#/dashboard';
+    GT.app.render();
+  }
   V.signin = {
     full: true,
     render: function () {
-      const st = S.get();
-      const cards = GT.ROLES.map((r, i) => {
-        const u = st.users.find((x) => x.id === ROLE_USER[r.id]);
-        return '<label class="role-card"><input type="radio" name="role" value="' + r.id + '"' + (i === 1 ? ' checked' : '') + '><span class="role-card-body"><span class="role-name">' + esc(r.name) + '</span><span class="role-user">' + esc(u.name) + ' · ' + esc(u.org === 'XL Eagle' ? 'XL Eagle' : 'LifePath') + '</span><span class="role-desc">' + esc(r.desc) + '</span></span></label>';
-      }).join('');
       return '<a class="skip-link" href="#signin-main">Skip to sign-in</a><div class="signin">' +
         '<section class="signin-hero" aria-label="About GrantTrack"><div class="signin-hero-inner">' +
           '<div class="brand brand-lg"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14b8a6"/><path d="M8 21l5-6 4 3 7-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-text"><strong>GrantTrack</strong><small>by XL Eagle</small></span></div>' +
-          '<h1 class="hero-title">Grant performance, data quality and compliance - in one secure workspace.</h1>' +
+          '<span class="hero-eyebrow">' + ui.icon('shield') + 'Grant performance monitoring platform</span>' +
+          '<h1 class="hero-title">Grant performance, data quality and compliance in one secure workspace.</h1>' +
           '<ul class="hero-points" role="list"><li>' + ui.icon('check') + 'Configurable data collection with automated validation</li><li>' + ui.icon('check') + 'Actual-to-target monitoring, variances and corrective actions</li><li>' + ui.icon('check') + 'Compliance calendar with Center-controlled submission approval</li><li>' + ui.icon('check') + 'Reproducible reports, full audit trail and one-click data portability</li></ul>' +
-          '<p class="hero-foot">Prepared for LifePath Systems - ADMIN-2027-RFP-002<br>Research, Evaluation, Data Management, and Grant Performance Monitoring Services</p>' +
+          '<p class="hero-foot">Prepared for LifePath Systems · RFP ADMIN-2027-RFP-002<br>Research, Evaluation, Data Management, and Grant Performance Monitoring Services</p>' +
         '</div></section>' +
-        '<main class="signin-panel" id="signin-main" tabindex="-1"><div class="signin-card" id="signin-card">' + step1(cards) + '</div>' +
-          '<p class="signin-note">' + ui.sampleBadge() + '</p><p class="signin-note muted small">Demonstration environment. Production sign-in uses the Center\'s identity provider (SSO) with enforced multifactor authentication.</p></main></div>';
+        '<main class="signin-panel" id="signin-main" tabindex="-1"><div class="signin-card" id="signin-card">' +
+          '<form id="f-signin" novalidate><h2 class="signin-h">Sign in to GrantTrack</h2><p class="signin-lead">Evaluation committee demo. No account or code needed.</p>' +
+          '<div class="eval-note" role="note">' + ui.icon('lock') + '<div><span class="eval-note-v">Evaluator access password: <code>' + DEMO_PASSWORD + '</code></span><span class="eval-note-k">Type it below, or wait and the demo opens on its own.</span></div></div>' +
+          '<div class="field"><label for="si-pw">Access password</label><input id="si-pw" class="pw-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter 123" aria-describedby="si-err"><p id="si-err" class="field-error" role="alert"></p></div>' +
+          '<button type="submit" class="btn btn-primary btn-block">Enter demo</button>' +
+          '<div class="auto-enter" id="auto-enter"><div class="auto-row"><span id="auto-text" aria-live="polite">Entering demo automatically in <strong id="auto-n">' + AUTO_SECONDS + 's</strong></span><button type="button" class="btn-link small" id="btn-stay">Stay on this page</button></div><div class="auto-bar" aria-hidden="true"><span id="auto-bar"></span></div></div>' +
+          '</form></div>' +
+          '<p class="signin-note">' + ui.sampleBadge() + '</p><p class="signin-note muted small">The demo opens as the Executive role. Switch roles any time with <strong>Viewing as</strong> in the top bar. Production sign-in uses the Center\'s identity provider (SSO) with enforced multifactor authentication.</p></main></div>';
     },
     mount: function () {
-      const card = document.getElementById('signin-card');
-      let chosen = null;
-      card.addEventListener('submit', (e) => {
+      stopAuto();
+      const form = document.getElementById('f-signin');
+      const pw = document.getElementById('si-pw');
+      const err = document.getElementById('si-err');
+      const n = document.getElementById('auto-n');
+      const bar = document.getElementById('auto-bar');
+      const box = document.getElementById('auto-enter');
+      let left = AUTO_SECONDS;
+      const tick = () => {
+        left -= 1;
+        if (n) n.textContent = Math.max(left, 0) + 's';
+        if (bar) bar.style.transform = 'scaleX(' + Math.max(left, 0) / AUTO_SECONDS + ')';
+        if (left <= 0) enterDemo('auto');
+      };
+      requestAnimationFrame(() => { if (bar) bar.style.transform = 'scaleX(' + (AUTO_SECONDS - 1) / AUTO_SECONDS + ')'; });
+      autoTimer = setInterval(() => { if (!document.getElementById('auto-n')) { stopAuto(); return; } tick(); }, 1000);
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const f = e.target;
-        if (f.id === 'f-signin') {
-          chosen = f.querySelector('input[name=role]:checked').value;
-          const u = S.get().users.find((x) => x.id === ROLE_USER[chosen]);
-          card.innerHTML = step2(u);
-          document.getElementById('mfa-code').focus();
-        } else if (f.id === 'f-mfa') {
-          const code = document.getElementById('mfa-code').value.trim();
-          const err = document.getElementById('mfa-err');
-          if (!/^\d{6}$/.test(code)) {
-            err.textContent = 'Enter the 6-digit code from your authenticator app.';
-            err.hidden = false;
-            document.getElementById('mfa-code').setAttribute('aria-invalid', 'true');
-            document.getElementById('mfa-code').focus();
-            return;
-          }
-          S.signIn(ROLE_USER[chosen]);
-          location.hash = '#/dashboard';
-          GT.app.render();
-        }
+        if (pw.value.trim() === DEMO_PASSWORD) { enterDemo('password'); return; }
+        err.textContent = pw.value.trim() ? 'That password is not correct. The evaluator password is 123.' : 'Enter the evaluator password: 123';
+        pw.setAttribute('aria-invalid', 'true');
+        pw.focus();
       });
-      card.addEventListener('click', (e) => {
-        if (e.target.id === 'btn-back') { GT.app.render(); }
-        if (e.target.id === 'btn-fill') { document.getElementById('mfa-code').value = '246810'; }
+      pw.addEventListener('input', () => { pw.removeAttribute('aria-invalid'); err.textContent = ''; });
+      document.getElementById('btn-stay').addEventListener('click', () => {
+        stopAuto();
+        box.classList.add('paused');
+        document.getElementById('auto-text').textContent = 'Automatic entry paused. Enter the password to continue.';
+        document.getElementById('btn-stay').hidden = true;
+        pw.focus();
       });
     }
   };
-  function step1(cards) {
-    return '<form id="f-signin" novalidate><h2 class="signin-h">Sign in</h2><p class="muted">Step 1 of 2 · Choose a demo role</p>' +
-      '<div class="field"><label for="si-email">Work email</label><input id="si-email" type="email" value="demo.user@center.example" autocomplete="username"></div>' +
-      '<div class="field"><label for="si-pw">Password</label><input id="si-pw" type="password" value="demo-password" autocomplete="current-password"></div>' +
-      '<fieldset class="role-pick"><legend>Sign in as (demo role)</legend>' + cards + '</fieldset>' +
-      '<button type="submit" class="btn btn-primary btn-block">Continue</button></form>';
-  }
-  function step2(u) {
-    return '<form id="f-mfa" novalidate><h2 class="signin-h">Verify it\'s you</h2><p class="muted">Step 2 of 2 · Multifactor authentication</p>' +
-      '<div class="mfa-box">' + ui.icon('shield', 'big') + '<div><strong>' + esc(u.name) + '</strong><br><span class="muted small">' + esc(S.roleName(u.role)) + ' · ' + esc(u.email) + '</span></div></div>' +
-      '<div class="field"><label for="mfa-code">6-digit code from your authenticator app</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}" aria-describedby="mfa-hint mfa-err" class="mfa-input" placeholder="••••••"><p id="mfa-hint" class="hint">Demo: any 6 digits are accepted. <button type="button" class="btn-link" id="btn-fill">Fill demo code</button></p><p id="mfa-err" class="field-error" role="alert" hidden></p></div>' +
-      '<label class="check"><input type="checkbox" checked disabled> Remember this device for 12 hours (policy-controlled)</label>' +
-      '<div class="row-gap"><button type="button" class="btn btn-ghost" id="btn-back">Back</button><button type="submit" class="btn btn-primary">Verify and sign in</button></div></form>';
-  }
 
   // =============== DASHBOARD ===============
   V.dashboard = {
@@ -153,8 +154,10 @@
             upcoming.map((r) => { const s = S.reqState(r); return '<li><a href="#/compliance?req=' + r.id + '"><span class="dl-date ' + s.key + '"><b>' + U.MON[+r.due.slice(5, 7) - 1] + '</b>' + (+r.due.slice(8)) + '</span><span class="dl-main"><span class="dl-title">' + esc(r.deliverable) + '</span><span class="muted small">' + esc(S.grant(r.grantId).code) + ' · ' + ui.wfPill(r.status) + ' ' + ui.statusPill(s.key, s.label) + '</span></span></a></li>'; }).join('') +
           '</ul></div>' +
         '</section>' +
-        '<section class="card"><div class="card-head"><h2 class="h3">Data completeness by grant</h2><a class="small" href="#/quality">Data quality report</a></div>' +
-          ui.chartFig('ch-compl', 'Monthly data completeness by grant - ' + per.label.split(' (')[0], 'Horizontal bars showing percent of expected monthly measure values reported for each grant.', [{ label: 'Grant', get: (g) => g.code }, { label: 'Completeness', num: true, get: (g) => S.completeness(months, [g.id]).pct.toFixed(1) + '%' }], grants, 220) +
+        '<section class="card"><div class="card-head"><div><h2 class="h3">Data completeness by grant</h2><p class="muted small" style="margin:4px 0 0">Share of expected monthly measure values reported · ' + esc(per.label.split(' (')[0]) + '</p></div><a class="small" href="#/quality">Data quality report</a></div>' +
+          '<ul class="hbar-list" role="list" aria-label="Data completeness by grant">' + grants.map((g) => { const c = S.completeness(months, [g.id]).pct; const tone = c >= 98 ? '' : c >= 95 ? ' tone-warn' : ' tone-bad'; return '<li class="hbar-row"><span class="hbar-label" title="' + esc(g.name) + '">' + esc(g.code) + '</span><span class="hbar-track" role="img" aria-label="' + esc(g.code) + ' ' + c.toFixed(1) + ' percent complete"><span class="hbar-fill' + tone + '" style="width:' + Math.max(0, Math.min(100, c)).toFixed(1) + '%"></span><span class="hbar-goal" style="left:98%" title="98% goal"></span></span><span class="hbar-val">' + c.toFixed(1) + '%</span></li>'; }).join('') + '</ul>' +
+          '<div class="hbar-legend"><span><i style="background:#0f766e"></i>At or above 98% goal</span><span><i style="background:#f79009"></i>95-98%</span><span><i style="background:#f04438"></i>Below 95%</span><span><i style="background:#98a2b3;width:2px;height:12px;border-radius:1px"></i>98% goal</span></div>' +
+          '<details class="data-alt"><summary>View data table<span class="sr-only"> for data completeness by grant</span></summary>' + ui.table([{ label: 'Grant', get: (g) => g.code }, { label: 'Name', get: (g) => g.name }, { label: 'Completeness', num: true, get: (g) => S.completeness(months, [g.id]).pct.toFixed(1) + '%' }], grants, { label: 'Data completeness by grant data', caption: 'Data completeness by grant' }) + '</details>' +
         '</section>';
     },
     mount: function () {
@@ -168,8 +171,8 @@
         type: 'line',
         data: {
           labels: tMonths.map((m) => U.monthLabel(m)),
-          datasets: divs.map((d) => ({ label: d.short || d.name, data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), grants.filter((g) => g.division === d.id).map((g) => g.id)).pct, 1)), borderColor: d.color, backgroundColor: d.color, tension: 0.35, borderWidth: 2, pointRadius: 2 }))
-            .concat([{ label: 'Portfolio', data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), gIds).pct, 1)), borderColor: '#0f172a', backgroundColor: '#0f172a', borderDash: [5, 4], tension: 0.35, borderWidth: 2, pointRadius: 0 }])
+          datasets: divs.map((d) => ({ label: d.short || d.name, data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), grants.filter((g) => g.division === d.id).map((g) => g.id)).pct, 1)), borderColor: d.color, backgroundColor: d.color, borderWidth: 1.75 }))
+            .concat([{ label: 'Portfolio', data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), gIds).pct, 1)), borderColor: '#101828', backgroundColor: 'rgba(16,24,40,.05)', fill: 'origin', borderWidth: 2.5, order: -1 }])
         },
         options: { scales: { y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } }
       });
@@ -177,14 +180,9 @@
         type: 'bar',
         data: {
           labels: divs.map((d) => d.short || d.name),
-          datasets: [{ label: 'On target %', data: divs.map((d) => S.onTarget(months, grants.filter((g) => g.division === d.id).map((g) => g.id)).pct), backgroundColor: divs.map((d) => d.color), borderRadius: 6, maxBarThickness: 56 }]
+          datasets: [{ label: 'On target %', data: divs.map((d) => S.onTarget(months, grants.filter((g) => g.division === d.id).map((g) => g.id)).pct), backgroundColor: divs.map((d) => d.color), borderRadius: 6, maxBarThickness: 48 }]
         },
         options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } }
-      });
-      ui.makeChart('ch-compl', {
-        type: 'bar',
-        data: { labels: grants.map((g) => g.code), datasets: [{ label: 'Completeness %', data: grants.map((g) => U.round(S.completeness(months, [g.id]).pct, 1)), backgroundColor: grants.map((g) => { const p = S.completeness(months, [g.id]).pct; return p >= 98 ? '#0f766e' : p >= 95 ? '#b45309' : '#b91c1c'; }), borderRadius: 4, maxBarThickness: 18 }] },
-        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 50, max: 100, grid: { color: '#e2e8f0' }, ticks: { callback: (v) => v + '%' } }, y: { grid: { display: false } } } }
       });
       void st;
     }
@@ -246,16 +244,15 @@
           ['', 'BH', 'IDD', 'ECI', 'ADM'].map((d) => '<a class="chip' + ((q.div || '') === d ? ' active' : '') + '" href="#/grants' + (d ? '?div=' + d : '') + '"' + ((q.div || '') === d ? ' aria-current="true"' : '') + '>' + (d ? esc(S.division(d).short || S.division(d).name) : 'All') + '</a>').join('') +
         '</div>' +
         '<div class="card pad0">' + ui.table([
-          { label: 'Grant', html: (r) => '<a class="strong" href="#/grants/' + r.g.id + '">' + esc(r.g.name) + '</a><div class="muted small">' + esc(r.g.code) + ' · ' + esc(r.g.awardNo) + '</div>' },
+          { label: 'Grant', html: (r) => '<a class="strong" href="#/grants/' + r.g.id + '">' + esc(r.g.name) + '</a><div class="muted small">' + esc(r.g.code) + ' · ' + esc(r.g.funder) + '</div>' },
           { label: 'Division', html: (r) => ui.divTag(r.g.division) },
-          { label: 'Funder', get: (r) => r.g.funder },
-          { label: 'Period of performance', get: (r) => U.fmtDate(r.g.start) + ' – ' + U.fmtDate(r.g.end) },
+          { label: 'Period of performance', html: (r) => '<span class="nowrap">' + esc(U.fmtDate(r.g.start)) + ' –</span><br><span class="nowrap">' + esc(U.fmtDate(r.g.end)) + '</span>' },
           { label: 'Award', num: true, get: (r) => U.fmtNum(r.g.amount, 'USD') },
           { label: 'On target', num: true, html: (r) => '<span class="' + (r.ot.pct >= 70 ? 'txt-good' : r.ot.pct >= 50 ? 'txt-warn' : 'txt-bad') + '">' + r.ot.met + '/' + r.ot.total + '</span>' },
           { label: 'Next deliverable', html: (r) => r.next ? esc(r.next.deliverable) + '<div>' + ui.statusPill(S.reqState(r.next).key, S.reqState(r.next).label) + '</div>' : '<span class="muted">-</span>' },
           { label: 'Data quality', num: true, html: (r) => r.qual === null ? '<span class="muted">n/a</span>' : '<span class="' + (r.qual >= 95 ? 'txt-good' : r.qual >= 90 ? 'txt-warn' : 'txt-bad') + '">' + r.qual.toFixed(1) + '</span>' },
           { label: 'Status', html: (r) => ui.statusPill(r.g.status === 'Active' ? 'met' : 'near', r.g.status) }
-        ], rows, { label: 'Grant portfolio' }) + '</div>';
+        ], rows, { label: 'Grant portfolio', cls: 'tbl-portfolio' }) + '</div>';
     }
   };
 
@@ -339,8 +336,15 @@
     if (m.agg === 'sum' || m.unit === 'count') return { beginAtZero: true, ticks: tick };
     const vals = s.map((r) => r.actual).concat(s.map((r) => r.target)).filter((v) => v !== null && v !== undefined);
     const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-    const pad = Math.max(1, (hi - lo) * 0.35);
-    return { min: Math.max(0, Math.floor(lo - pad)), max: m.unit === '%' ? Math.min(100, Math.ceil(hi + pad)) : Math.ceil(hi + pad), ticks: tick };
+    const span = Math.max(1, hi - lo);
+    const raw = span * 1.6 / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((x) => x >= raw) || 10 * mag;
+    let min = Math.max(0, Math.floor((lo - span * 0.3) / step) * step);
+    let max = Math.ceil((hi + span * 0.3) / step) * step;
+    if (m.unit === '%') max = Math.min(100, max);
+    if (max <= min) max = min + step;
+    return { min, max, ticks: Object.assign({ stepSize: step, maxTicksLimit: 8 }, tick) };
   }
   GT.rollWindow = function (ym) {
     const [y, mo] = ym.split('-').map(Number);
@@ -424,7 +428,7 @@
           type: 'bar',
           data: { labels: s.map((r) => r.label), datasets: [
             { type: 'line', label: 'Target', data: s.map((r) => r.target), borderColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, stepped: gran === 'month' ? 'middle' : false, order: 0 },
-            { label: 'Actual', data: s.map((r) => r.actual), backgroundColor: s.map((r) => { const k = S.status(m, r.actual, r.target).key; return k === 'met' ? '#0f766e' : k === 'near' ? '#d97706' : '#dc2626'; }), borderRadius: 3, maxBarThickness: 28, order: 1 }
+            { label: 'Actual', data: s.map((r) => r.actual), backgroundColor: s.map((r) => { const k = S.status(m, r.actual, r.target).key; return k === 'met' ? '#0f766e' : k === 'near' ? '#d97706' : '#dc2626'; }), legendColor: '#0d9488', borderRadius: 4, maxBarThickness: 28, order: 1 }
           ] },
           options: { scales: { y: yRange(m, s) } }
         });

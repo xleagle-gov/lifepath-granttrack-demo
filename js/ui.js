@@ -104,8 +104,8 @@
           '<button type="button" class="icon-btn menu-btn" id="btn-menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">' + ui.icon('menu') + '</button>' +
           '<div class="topbar-ctx"><span class="tenant">LifePath Systems <span class="muted">· Grant performance workspace</span></span></div>' +
           '<div class="topbar-controls">' +
-            '<label class="ctl"><span>Grant period</span><select id="sel-period" aria-label="Grant reporting period">' + periodOpts + '</select></label>' +
-            '<label class="ctl"><span>Demo role</span><select id="sel-role" aria-label="Switch demo role">' + roleOpts + '</select></label>' +
+            '<label class="ctl"><span>Period</span><select id="sel-period" aria-label="Grant reporting period">' + periodOpts + '</select></label>' +
+            '<label class="ctl role-ctl"><span>Viewing as</span><select id="sel-role" aria-label="Switch demo role">' + roleOpts + '</select></label>' +
             '<div class="bell-wrap"><button type="button" class="icon-btn" id="btn-bell" aria-haspopup="true" aria-expanded="false" aria-controls="alert-pop" aria-label="Alerts: ' + alerts.length + '">' + ui.icon('bell') + (alerts.length ? '<span class="bell-count">' + alerts.length + '</span>' : '') + '</button>' +
               '<div class="popover" id="alert-pop" hidden><div class="popover-head">Alerts <span class="muted">as of ' + U.fmtDate(GT.DEMO_TODAY) + '</span></div><ul role="list">' +
                 (alerts.length ? alerts.slice(0, 10).map((a) => '<li class="alert-item lvl-' + a.level + '"><a href="' + a.href + '">' + ui.icon(a.level === 'danger' ? 'alert' : 'info') + '<span>' + esc(a.text) + '</span></a></li>').join('') : '<li class="muted pad">No alerts.</li>') +
@@ -172,33 +172,89 @@
   // ---------- charts ----------
   ui.charts = [];
   ui.destroyCharts = function () { ui.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); ui.charts = []; };
-  ui.COLORS = ['#0f766e', '#1e3a8a', '#c2410c', '#6d28d9', '#0369a1', '#a16207', '#be185d', '#15803d'];
+  ui.COLORS = ['#0d9488', '#6366f1', '#f59e0b', '#0ea5e9', '#ec4899', '#84cc16', '#8b5cf6', '#64748b'];
+  // Map legacy saturated colors used by individual views onto the v2 chart palette.
+  const COLOR_MAP = { '#0f766e': '#0d9488', '#1e3a8a': '#6366f1', '#c2410c': '#f59e0b', '#6d28d9': '#8b5cf6', '#d97706': '#fdb022', '#b45309': '#fdb022', '#dc2626': '#f97066', '#b91c1c': '#f04438', '#64748b': '#98a2b3', '#0f172a': '#101828' };
+  function remap(c) { if (typeof c === 'string') return COLOR_MAP[c.toLowerCase()] || c; if (Array.isArray(c)) return c.map(remap); return c; }
   // A chart figure with an accessible name, a text summary and a data-table alternative.
   ui.chartFig = function (id, title, summary, tableCols, tableRows, height) {
     return '<figure class="chart-fig" aria-labelledby="' + id + '-t"><figcaption id="' + id + '-t" class="chart-title">' + esc(title) + '</figcaption>' +
       '<div class="chart-wrap" style="height:' + (height || 260) + 'px"><canvas id="' + id + '" role="img" aria-label="' + esc(title + '. ' + summary) + '"></canvas></div>' +
       '<details class="data-alt"><summary>View data table<span class="sr-only"> for ' + esc(title) + '</span></summary>' + ui.table(tableCols, tableRows, { label: title + ' data', caption: title }) + '</details></figure>';
   };
+  let chartDefaultsSet = false;
+  function setChartDefaults() {
+    if (chartDefaultsSet || !window.Chart) return;
+    chartDefaultsSet = true;
+    Chart.defaults.font.family = '"Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#667085';
+    Chart.defaults.borderColor = '#eaecf0';
+  }
+  function legendLabels(chart) {
+    const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+    items.forEach((it) => {
+      const ds = chart.data.datasets[it.datasetIndex] || {};
+      const isLine = (ds.type || chart.config.type) === 'line';
+      let col = Array.isArray(ds.backgroundColor) ? (ds.legendColor || ds.backgroundColor.find((c) => c === '#0d9488') || ds.backgroundColor[0]) : (isLine ? ds.borderColor : ds.backgroundColor);
+      if (ds.legendColor) col = ds.legendColor;
+      it.fillStyle = col; it.strokeStyle = col; it.lineWidth = isLine ? 2 : 0;
+      it.pointStyle = isLine && ds.borderDash ? 'dash' : (isLine ? 'line' : 'rectRounded');
+      if (it.pointStyle === 'dash') { it.pointStyle = 'line'; it.lineDash = [4, 3]; }
+    });
+    return items;
+  }
   ui.makeChart = function (id, config) {
     const el = document.getElementById(id);
     if (!el || !window.Chart) return null;
+    setChartDefaults();
+    const isDough = config.type === 'doughnut' || config.type === 'pie';
+    // Normalize dataset styling: crisp 2px lines, no point markers, rounded bars, refined palette.
+    (config.data.datasets || []).forEach((ds) => {
+      ds.borderColor = remap(ds.borderColor);
+      ds.backgroundColor = remap(ds.backgroundColor);
+      if (ds.legendColor) ds.legendColor = remap(ds.legendColor);
+      const type = ds.type || config.type;
+      if (type === 'line') {
+        if (!Array.isArray(ds.pointRadius)) ds.pointRadius = 0;
+        ds.pointHoverRadius = 4;
+        ds.pointHitRadius = 8;
+        ds.pointBackgroundColor = ds.borderColor;
+        ds.pointBorderColor = '#fff';
+        ds.pointBorderWidth = 1.5;
+        if (ds.borderWidth === undefined) ds.borderWidth = 2;
+        if (ds.borderDash) ds.borderWidth = Math.min(ds.borderWidth, 1.5);
+        if (!ds.stepped) { ds.cubicInterpolationMode = 'monotone'; ds.tension = 0; }
+        if (ds.fill && typeof ds.backgroundColor === 'string' && /^#/.test(ds.borderColor || '')) ds.backgroundColor = hexA(ds.borderColor, 0.08);
+      } else if (type === 'bar') {
+        if (ds.borderRadius === undefined || ds.borderRadius < 4) ds.borderRadius = 4;
+        ds.borderSkipped = false;
+      }
+    });
     const base = {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+      responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
       interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 4, right: 4 } },
       plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 12, usePointStyle: true, color: '#334155', font: { size: 12 } } },
-        tooltip: { backgroundColor: '#0f172a', padding: 10, titleFont: { weight: '600' } }
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16, color: '#475467', font: { size: 12, weight: '500' }, generateLabels: isDough ? undefined : legendLabels } },
+        tooltip: { backgroundColor: '#ffffff', titleColor: '#101828', bodyColor: '#344054', borderColor: '#e4e7ec', borderWidth: 1, padding: 12, cornerRadius: 8, boxPadding: 6, usePointStyle: true, titleFont: { weight: '600', size: 12.5 }, bodyFont: { size: 12.5 }, caretSize: 6 }
       },
-      scales: config.type === 'doughnut' ? undefined : {
-        x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 11 } } },
-        y: { grid: { color: '#e2e8f0' }, border: { display: false }, ticks: { color: '#475569', font: { size: 11 } }, beginAtZero: false }
+      scales: isDough ? undefined : {
+        x: { grid: { display: false }, border: { display: true, color: '#e4e7ec' }, ticks: { color: '#667085', font: { size: 11.5 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, padding: 6 } },
+        y: { grid: { color: '#f2f4f7', drawTicks: false }, border: { display: false }, ticks: { color: '#667085', font: { size: 11.5 }, padding: 10, maxTicksLimit: 6 }, beginAtZero: false }
       }
     };
+    if ((config.data.labels || []).length <= 8) base.scales && (base.scales.x.ticks.autoSkip = false);
     config.options = deepMerge(base, config.options || {});
     const c = new Chart(el, config);
     ui.charts.push(c);
     return c;
   };
+  function hexA(hex, a) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map((x) => x + x).join('') : h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
   function deepMerge(a, b) {
     const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
     Object.keys(b).forEach((k) => {
@@ -269,7 +325,7 @@
   };
 
   ui.restricted = function (perm) {
-    return ui.pageHead('Access restricted', '') + '<div class="card empty-state">' + ui.icon('lock', 'big') + '<h2>This area requires a different role</h2><p>Your current role (' + esc(S.roleName(S.role())) + ') does not include the permission <strong>' + esc((GT.PERMISSIONS.find((p) => p.id === perm) || {}).label || perm) + '</strong>.</p><p>Allowed roles: ' + esc(S.whoCan(perm)) + '. Use the <em>Demo role</em> selector in the top bar to switch.</p></div>';
+    return ui.pageHead('Access restricted', '') + '<div class="card empty-state">' + ui.icon('lock', 'big') + '<h2>This area requires a different role</h2><p>Your current role (' + esc(S.roleName(S.role())) + ') does not include the permission <strong>' + esc((GT.PERMISSIONS.find((p) => p.id === perm) || {}).label || perm) + '</strong>.</p><p>Allowed roles: ' + esc(S.whoCan(perm)) + '. Use the <em>Viewing as</em> role selector in the top bar to switch.</p></div>';
   };
 
   ui.grantOptions = function (selected, includeAll) {

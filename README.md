@@ -17,14 +17,14 @@ python -m http.server 8000
 ```
 
 - **GitHub Pages:** publish the folder as-is. It works at any sub-path because it uses relative URLs and hash routing (`#/dashboard`).
-- **Sign in:** choose a role, then enter any 6-digit MFA code (or click "Fill demo code").
-- **Switch roles:** use the *Demo role* selector in the top bar to see navigation, data scope and actions change.
+- **Sign in:** the sign-in card shows **Evaluator access password: 123**. Type `123` and select **Enter demo**. If nobody types anything, a visible countdown ("Entering demo automatically in 10s") opens the demo as the **Executive** role. Select **Stay on this page** to pause the countdown. There is no MFA step for evaluators. MFA and SSO are shown as production settings under Administration → Security.
+- **Switch roles:** use the **Viewing as** selector in the top bar (Program Staff, Grant Manager, Executive, Center Approver, System Administrator) to see navigation, data scope and actions change.
 - **Saved changes:** state is stored in browser `localStorage`. **Reset demo data** (bottom of the sidebar) restores the original dataset.
 - **Demo date:** the storyline is fixed at **December 5, 2026**, so due dates and overdue items stay the same whenever you present it.
 
 ## Demo walkthrough (about 10 minutes)
 
-1. **Sign in as Executive.** Show the portfolio KPIs and trends. Click any (i) icon to see how that number is calculated.
+1. **Open the demo.** Type the evaluator password `123` (or wait 10 seconds). The demo opens as Executive. Show the portfolio KPIs and trends. Click any (i) icon to see how that number is calculated.
 2. **Switch to Grant Manager.** Go to Grant portfolio → CCBHC-EXP. Show the Performance measures (month or quarter view), Variances and Corrective actions tabs.
 3. **Data entry → CCBHC encounter.** Click "Load example with errors" → "Validate & save" to show the error summary. Show Data quality → Exceptions → Correct, where a reason is required.
 4. **Import data.** Click "Load sample file" → Validate to show the validation report, including the duplicate.
@@ -105,7 +105,7 @@ Data quality problems were seeded on purpose so the quality features have someth
 | Area | In this demo | In production |
 |---|---|---|
 | Hosting | Static browser app; state in `localStorage` | Hosted multi-user service with server-side storage and access control |
-| MFA / SSO | Simulated (any 6 digits accepted) | Enforced through the Center's identity provider |
+| Sign-in, MFA / SSO | Shared evaluator password (`123`) with 10-second automatic entry; MFA/SSO shown as configuration | Center SSO (Entra ID or Okta) with enforced MFA for every role |
 | Integrations, security settings, scheduled delivery | Shown as configuration | Live after Center security review |
 | Encryption, backups, monitoring | Not implemented in a static demo; described as the proposed production design | Implemented and tested in the hosted service |
 
@@ -113,12 +113,12 @@ Data quality problems were seeded on purpose so the quality features have someth
 
 ```
 index.html            app shell
-css/app.css           design system, responsive and print styles
+css/app.css           design system (Inter, 8px spacing, neutral palette), responsive and print styles
 js/util.js            helpers (dates, CSV, downloads, seeded random numbers)
 js/seed.js            fictional sample data generator
 js/store.js           state, permissions, audit, calculation and validation engine
 js/ui.js              layout shell, components, accessible charts, dialogs
 js/views-*.js         screens
-vendor/               Chart.js 4.4.6, SheetJS 0.20.3, JSZip 3.10.1 (stored locally)
-screenshots/          1440x900 @2x captures
+vendor/               Chart.js 4.4.6, SheetJS 0.20.3, JSZip 3.10.1, Inter 4.1 font (SIL OFL), all stored locally
+screenshots/          1600px-wide captures (tablet: 820px @2x); screenshots/hero/ has 3200px @2x hero shots
 ```

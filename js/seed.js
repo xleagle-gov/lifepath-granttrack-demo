@@ -11,9 +11,9 @@
 
   GT.DIVISIONS = [
     { id: 'BH', name: 'Behavioral Health', color: '#0d9488' },
-    { id: 'IDD', name: 'Intellectual & Developmental Disabilities', short: 'IDD', color: '#6d28d9' },
-    { id: 'ECI', name: 'Early Childhood Intervention', short: 'ECI', color: '#c2410c' },
-    { id: 'ADM', name: 'Administrative', color: '#1d4ed8' }
+    { id: 'IDD', name: 'Intellectual & Developmental Disabilities', short: 'IDD', color: '#6366f1' },
+    { id: 'ECI', name: 'Early Childhood Intervention', short: 'ECI', color: '#f59e0b' },
+    { id: 'ADM', name: 'Administrative', color: '#0ea5e9' }
   ];
 
   GT.ROLES = [
