@@ -95,7 +95,7 @@
       '<a class="skip-link" href="#main">Skip to main content</a>' +
       '<div class="app">' +
       '<aside class="sidebar" id="sidebar" aria-label="Primary">' +
-        '<div class="brand"><a href="#/dashboard" class="brand-link" aria-label="GrantTrack home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14b8a6"/><path d="M8 21l5-6 4 3 7-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-text"><strong>GrantTrack</strong><small>by XL Eagle</small></span></a></div>' +
+        '<div class="brand"><a href="#/dashboard" class="brand-link" aria-label="GrantTrack home"><span class="brand-mark" aria-hidden="true"><img src="img/xleagle-mark.png" alt="" width="46" height="43"></span><span class="brand-text"><strong>GrantTrack</strong><small>by <b>XL Eagle</b></small></span></a></div>' +
         '<nav aria-label="Main navigation">' + nav + '</nav>' +
         '<div class="sidebar-foot"><button type="button" class="btn-link" id="btn-reset">Reset demo data</button></div>' +
       '</aside>' +
@@ -172,9 +172,9 @@
   // ---------- charts ----------
   ui.charts = [];
   ui.destroyCharts = function () { ui.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); ui.charts = []; };
-  ui.COLORS = ['#0d9488', '#6366f1', '#f59e0b', '#0ea5e9', '#ec4899', '#84cc16', '#8b5cf6', '#64748b'];
+  ui.COLORS = ['#23356b', '#b9832a', '#5d8a6a', '#8a4b6b', '#4f6fa8', '#a3302b', '#6c6f78', '#2c6540'];
   // Map legacy saturated colors used by individual views onto the v2 chart palette.
-  const COLOR_MAP = { '#0f766e': '#0d9488', '#1e3a8a': '#6366f1', '#c2410c': '#f59e0b', '#6d28d9': '#8b5cf6', '#d97706': '#fdb022', '#b45309': '#fdb022', '#dc2626': '#f97066', '#b91c1c': '#f04438', '#64748b': '#98a2b3', '#0f172a': '#101828' };
+  const COLOR_MAP = { '#a3302b': '#a3302b' };
   function remap(c) { if (typeof c === 'string') return COLOR_MAP[c.toLowerCase()] || c; if (Array.isArray(c)) return c.map(remap); return c; }
   // A chart figure with an accessible name, a text summary and a data-table alternative.
   ui.chartFig = function (id, title, summary, tableCols, tableRows, height) {
@@ -186,17 +186,17 @@
   function setChartDefaults() {
     if (chartDefaultsSet || !window.Chart) return;
     chartDefaultsSet = true;
-    Chart.defaults.font.family = '"Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    Chart.defaults.font.family = '"Public Sans", "Segoe UI", system-ui, sans-serif';
     Chart.defaults.font.size = 12;
-    Chart.defaults.color = '#667085';
-    Chart.defaults.borderColor = '#eaecf0';
+    Chart.defaults.color = '#636878';
+    Chart.defaults.borderColor = '#e5dfd2';
   }
   function legendLabels(chart) {
     const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
     items.forEach((it) => {
       const ds = chart.data.datasets[it.datasetIndex] || {};
       const isLine = (ds.type || chart.config.type) === 'line';
-      let col = Array.isArray(ds.backgroundColor) ? (ds.legendColor || ds.backgroundColor.find((c) => c === '#0d9488') || ds.backgroundColor[0]) : (isLine ? ds.borderColor : ds.backgroundColor);
+      let col = Array.isArray(ds.backgroundColor) ? (ds.legendColor || ds.backgroundColor.find((c) => c === '#3f7a52') || ds.backgroundColor[0]) : (isLine ? ds.borderColor : ds.backgroundColor);
       if (ds.legendColor) col = ds.legendColor;
       it.fillStyle = col; it.strokeStyle = col; it.lineWidth = isLine ? 2 : 0;
       it.pointStyle = isLine && ds.borderDash ? 'dash' : (isLine ? 'line' : 'rectRounded');
@@ -227,7 +227,7 @@
         if (!ds.stepped) { ds.cubicInterpolationMode = 'monotone'; ds.tension = 0; }
         if (ds.fill && typeof ds.backgroundColor === 'string' && /^#/.test(ds.borderColor || '')) ds.backgroundColor = hexA(ds.borderColor, 0.08);
       } else if (type === 'bar') {
-        if (ds.borderRadius === undefined || ds.borderRadius < 4) ds.borderRadius = 4;
+        ds.borderRadius = 1;
         ds.borderSkipped = false;
       }
     });
@@ -236,12 +236,12 @@
       interaction: { mode: 'index', intersect: false },
       layout: { padding: { top: 4, right: 4 } },
       plugins: {
-        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16, color: '#475467', font: { size: 12, weight: '500' }, generateLabels: isDough ? undefined : legendLabels } },
-        tooltip: { backgroundColor: '#ffffff', titleColor: '#101828', bodyColor: '#344054', borderColor: '#e4e7ec', borderWidth: 1, padding: 12, cornerRadius: 8, boxPadding: 6, usePointStyle: true, titleFont: { weight: '600', size: 12.5 }, bodyFont: { size: 12.5 }, caretSize: 6 }
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16, color: '#474e60', font: { size: 12, weight: '500' }, generateLabels: isDough ? undefined : legendLabels } },
+        tooltip: { backgroundColor: '#fffdf8', titleColor: '#1a2238', bodyColor: '#383f52', borderColor: '#e1dacb', borderWidth: 1, padding: 12, cornerRadius: 3, boxPadding: 6, usePointStyle: true, titleFont: { weight: '600', size: 12.5 }, bodyFont: { size: 12.5 }, caretSize: 6 }
       },
       scales: isDough ? undefined : {
-        x: { grid: { display: false }, border: { display: true, color: '#e4e7ec' }, ticks: { color: '#667085', font: { size: 11.5 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, padding: 6 } },
-        y: { grid: { color: '#f2f4f7', drawTicks: false }, border: { display: false }, ticks: { color: '#667085', font: { size: 11.5 }, padding: 10, maxTicksLimit: 6 }, beginAtZero: false }
+        x: { grid: { display: false }, border: { display: true, color: '#e1dacb' }, ticks: { color: '#636878', font: { size: 11.5 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, padding: 6 } },
+        y: { grid: { color: '#efebe1', drawTicks: false }, border: { display: false }, ticks: { color: '#636878', font: { size: 11.5 }, padding: 10, maxTicksLimit: 6 }, beginAtZero: false }
       }
     };
     if ((config.data.labels || []).length <= 8) base.scales && (base.scales.x.ticks.autoSkip = false);

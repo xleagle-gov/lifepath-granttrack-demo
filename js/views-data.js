@@ -587,7 +587,7 @@
         const gs = ids.filter((id) => S.get().records.some((r) => r.grantId === id));
         ui.makeChart('ch-q', {
           type: 'bar',
-          data: { labels: gs.map((id) => S.grant(id).code), datasets: [['Completeness', 'completeness', '#0f766e'], ['Accuracy', 'accuracy', '#1e3a8a'], ['Timeliness', 'timeliness', '#c2410c'], ['Consistency', 'consistency', '#6d28d9']].map(([l, k, c]) => ({ label: l, data: gs.map((id) => U.round(S.quality([id])[k], 1)), backgroundColor: c, borderRadius: 3, maxBarThickness: 22 })) },
+          data: { labels: gs.map((id) => S.grant(id).code), datasets: [['Completeness', 'completeness', '#23356b'], ['Accuracy', 'accuracy', '#4f6fa8'], ['Timeliness', 'timeliness', '#b9832a'], ['Consistency', 'consistency', '#6b3f68']].map(([l, k, c]) => ({ label: l, data: gs.map((id) => U.round(S.quality([id])[k], 1)), backgroundColor: c, borderRadius: 3, maxBarThickness: 22 })) },
           options: { scales: { y: { min: 80, max: 100, ticks: { callback: (v) => v + '%' } } } }
         });
       }

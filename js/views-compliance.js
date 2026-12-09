@@ -258,7 +258,7 @@
       '<div class="toolbar report-toolbar">' + params + '<span class="spacer"></span><button type="button" class="btn" id="btn-csv">' + ui.icon('download') + 'CSV</button><button type="button" class="btn" id="btn-xlsx">' + ui.icon('download') + 'Excel</button><button type="button" class="btn btn-primary" id="btn-print">' + ui.icon('print') + 'Print / Save as PDF</button></div></div>' + doc;
   }
   function docHeader(title, subtitle, u, dataObj) {
-    return '<header class="rd-top"><div class="rd-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M8 21l5-6 4 3 7-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>GrantTrack</strong> · LifePath Systems grant performance workspace</span></div><div class="rd-draft">DRAFT - not an official submission until authorized by a Center Approver</div></header>' +
+    return '<header class="rd-top"><div class="rd-brand"><span class="brand-mark" aria-hidden="true"><img src="img/xleagle-mark.png" alt="" width="34" height="32"></span><span><strong>GrantTrack</strong> · LifePath Systems grant performance workspace</span></div><div class="rd-draft">DRAFT - not an official submission until authorized by a Center Approver</div></header>' +
       '<h1 class="rd-title">' + esc(title) + '</h1><p class="rd-sub">' + subtitle + '</p>' +
       '<p class="rd-meta">Generated ' + U.fmtDate(GT.DEMO_TODAY) + ' by ' + esc(u.name) + ' (' + esc(S.roleName(u.role)) + ') · Data snapshot checksum <code>' + hashData(dataObj) + '</code> · ' + ui.sampleBadge() + '</p>';
   }
@@ -382,7 +382,7 @@
         const ms = months.filter((x) => x in m.data);
         ui.makeChart('rq-' + m.id, {
           type: 'line',
-          data: { labels: ms.map((x) => U.monthLabel(x)), datasets: [{ label: 'Actual', data: ms.map((x) => m.data[x]), borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.12)', fill: true, tension: 0.3, pointRadius: ms.map((x) => (qq.months.indexOf(x) >= 0 ? 3 : 0)), borderWidth: 2 }, { label: 'Target', data: ms.map((x) => m.targets[x]), borderColor: '#64748b', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
+          data: { labels: ms.map((x) => U.monthLabel(x)), datasets: [{ label: 'Actual', data: ms.map((x) => m.data[x]), borderColor: '#23356b', backgroundColor: 'rgba(35,53,107,.12)', fill: true, tension: 0.3, pointRadius: ms.map((x) => (qq.months.indexOf(x) >= 0 ? 3 : 0)), borderWidth: 2 }, { label: 'Target', data: ms.map((x) => m.targets[x]), borderColor: '#6c6f78', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
           options: { animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
         });
       });
