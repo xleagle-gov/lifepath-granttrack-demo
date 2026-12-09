@@ -257,10 +257,10 @@
     return '<div class="no-print">' + ui.pageHead(def.name, esc(def.desc), '', [{ label: 'Reports', href: '#/reports' }, { label: def.name }]) +
       '<div class="toolbar report-toolbar">' + params + '<span class="spacer"></span><button type="button" class="btn" id="btn-csv">' + ui.icon('download') + 'CSV</button><button type="button" class="btn" id="btn-xlsx">' + ui.icon('download') + 'Excel</button><button type="button" class="btn btn-primary" id="btn-print">' + ui.icon('print') + 'Print / Save as PDF</button></div></div>' + doc;
   }
-  function docHeader(title, subtitle, u, dataObj) {
+  function docHeader(title, subtitle, u, dataObj, front) {
     return '<header class="rd-top"><div class="rd-brand"><span class="brand-mark" aria-hidden="true"><img src="img/xleagle-mark.png" alt="" width="34" height="32"></span><span><strong>GrantTrack</strong> · LifePath Systems grant performance workspace</span></div><div class="rd-draft">DRAFT - not an official submission until authorized by a Center Approver</div></header>' +
-      '<h1 class="rd-title">' + esc(title) + '</h1><p class="rd-sub">' + subtitle + '</p>' +
-      '<p class="rd-meta">Generated ' + U.fmtDate(GT.DEMO_TODAY) + ' by ' + esc(u.name) + ' (' + esc(S.roleName(u.role)) + ') · Data snapshot checksum <code>' + hashData(dataObj) + '</code> · ' + ui.sampleBadge() + '</p>';
+      (front || '<h1 class="rd-title">' + esc(title) + '</h1>') + '<div class="rd-detail-head"><h2>' + esc(title) + ': detail</h2><p class="rd-sub">' + subtitle + '</p>' +
+      '<p class="rd-meta">Generated ' + U.fmtDate(GT.DEMO_TODAY) + ' by ' + esc(u.name) + ' (' + esc(S.roleName(u.role)) + ') · Data snapshot checksum <code>' + hashData(dataObj) + '</code> · ' + ui.sampleBadge() + '</p></div>';
   }
   function defsSection(measures) {
     return '<section class="rd-sec rd-defs"><h2>Definitions and calculation methods</h2><p class="small">These definitions are applied identically every time the report is generated. Re-running this report on the same data snapshot (checksum above) reproduces every figure.</p><table class="tbl tbl-doc"><thead><tr><th scope="col">Measure</th><th scope="col">Definition</th><th scope="col">Numerator / denominator</th><th scope="col">Period aggregation</th><th scope="col">Source</th></tr></thead><tbody>' +
@@ -269,6 +269,144 @@
   }
   function signoff() {
     return '<section class="rd-sec rd-sign"><h2>Review and authorization</h2><div class="sign-grid"><div><span>Prepared by</span><i></i><small>Name / date</small></div><div><span>Internal review (Grant Manager)</span><i></i><small>Name / date</small></div><div><span>Center authorization (Center Approver)</span><i></i><small>Required before official submission</small></div></div></section>';
+  }
+  // ---------- executive front page (XL Eagle "year in review" style) ----------
+  function prevYm(ym) { const [y, m] = ym.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); }
+  function nextStart(ym) { const [y, m] = ym.split('-').map(Number); return m === 12 ? (y + 1) + '-01-01' : y + '-' + String(m + 1).padStart(2, '0') + '-01'; }
+  function money(v) { return v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'm' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'k' : '$' + v; }
+  function pc(v, d) { return (v === null || v === undefined || isNaN(v)) ? '-' : v.toFixed(d === undefined ? 0 : d) + '%'; }
+  function sumAmt(gs) { return gs.reduce((a, g) => a + (g.amount || 0), 0); }
+  function subsBetween(reqs, from, toEx) { return reqs.filter((r) => r.submitted && r.submitted >= from && r.submitted < toEx); }
+  function overdueAt(reqs, end) { return reqs.filter((r) => r.due < end && (!r.submitted || r.submitted >= end)); }
+  function measureRows(months, ids) {
+    return S.get().measures.filter((m) => ids.indexOf(m.grantId) >= 0).map((m) => { const a = S.aggregate(m, months); return { m, a, s: S.status(m, a.actual, a.target) }; });
+  }
+  function opPage(o) {
+    return '<div class="op">' +
+      '<div class="op-kicker"><div><b>' + esc(o.kicker) + '</b><i>|</i>LifePath Systems<i>|</i>' + esc(o.kicker2) + '</div><div>Prepared for ' + esc(o.audience) + ', ' + U.fmtDate(GT.DEMO_TODAY) + '</div></div>' +
+      '<h1 class="op-title">' + esc(o.title) + '</h1><p class="op-dek">' + o.dek + '</p>' +
+      '<div class="op-rule"><b>' + esc(o.stripTitle) + '</b> <span>' + esc(o.stripSub) + '</span></div>' +
+      '<div class="op-strip">' + o.strip.map((t) => '<div class="op-tile"><span>' + esc(t[0]) + '</span><p>' + (t[1] !== null && t[1] !== undefined ? '<s>' + t[1] + '</s><i aria-hidden="true">→</i><span class="sr-only"> to </span>' : '') + '<b class="' + (t[3] || '') + '">' + t[2] + '</b></p></div>').join('') + '</div>' +
+      '<div class="op-rule"><b>' + esc(o.gridTitle) + '</b> <span>' + esc(o.gridSub) + '</span></div>' +
+      '<div class="op-grid">' + o.blocks.map((b, i) => '<section class="op-block"><h3>' + (i + 1) + '. ' + esc(b.title) + '</h3>' + (b.ago ? '<p class="op-ago">' + b.ago + '</p>' : '') + '<dl>' + b.rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd class="' + (r[2] || '') + '">' + r[1] + '</dd></div>').join('') + '</dl></section>').join('') + '</div>' +
+      (o.notes && o.notes.length ? '<div class="op-rule"><b>' + esc(o.notesTitle) + '</b></div><ul class="op-notes">' + o.notes.map((n) => '<li>' + n + '</li>').join('') + '</ul>' : '') +
+      '<p class="op-sources">Sources: ' + o.sources + ' Sample fictional demonstration data.</p></div>';
+  }
+  function belowNotes(rows, n) {
+    return rows.filter((r) => r.s.key === 'below').slice(0, n).map((r) => '<b>' + esc(S.grant(r.m.grantId).code) + ': ' + esc(r.m.name) + '.</b> ' + U.fmtNum(r.a.actual, r.m.unit) + ' against a target of ' + U.fmtNum(r.a.target, r.m.unit) + '; explanation and corrective action tracked in the detail below.');
+  }
+  function qualityBlock(Q, ago) {
+    return { title: 'Data quality', ago: ago, rows: [['Quality score (0-100)', Q.score.toFixed(1)], ['Completeness', pc(Q.completeness, 1)], ['Accuracy', pc(Q.accuracy, 1)], ['Timeliness', pc(Q.timeliness, 1)], ['Consistency', pc(Q.consistency, 1)], ['Open exceptions', Q.openExceptions.length, Q.openExceptions.length ? 'bad' : ''], ['Corrections documented', Q.corrections.length]] };
+  }
+  function opMonthly(ym, vis) {
+    const st = S.get(), ids = vis.map((g) => g.id), pm = prevYm(ym);
+    const reqs = st.requirements.filter((r) => ids.indexOf(r.grantId) >= 0);
+    const ot = S.onTarget([ym], ids), otp = S.onTarget([pm], ids);
+    const cm = S.completeness([ym], ids), cp = S.completeness([pm], ids);
+    const end = nextStart(ym), pend = nextStart(pm);
+    const subs = subsBetween(reqs, ym + '-01', end), psubs = subsBetween(reqs, pm + '-01', pend);
+    const over = overdueAt(reqs, end), pover = overdueAt(reqs, pend);
+    const vars = S.variances([ym], ids), pvars = S.variances([pm], ids);
+    const rows = measureRows([ym], ids);
+    const Q = S.quality(ids);
+    const divs = GT.DIVISIONS.filter((d) => vis.some((g) => g.division === d.id));
+    const blocks = divs.map((d) => {
+      const gs = vis.filter((g) => g.division === d.id), gids = gs.map((g) => g.id);
+      const o = S.onTarget([ym], gids), op = S.onTarget([pm], gids);
+      return { title: d.name, ago: U.monthLabel(pm, true) + ': ' + op.met + ' of ' + op.total + ' measures on target', rows: [['Grants in scope', gs.length], ['Award value', money(sumAmt(gs))], ['Measures on target', o.met + ' of ' + o.total], ['On-target rate', pc(o.pct), o.pct < 50 ? 'bad' : ''], ['Variances to explain', S.variances([ym], gids).length], ['Values reported', pc(S.completeness([ym], gids).pct, 1)]] };
+    });
+    blocks.push({ title: 'Deliverables', ago: U.monthLabel(pm, true) + ': ' + psubs.length + ' submitted, ' + pover.length + ' overdue at month end', rows: [['Submitted in month', subs.length], ['Submitted on time', subs.filter((r) => r.submitted <= r.due).length], ['Overdue at month end', over.length, over.length ? 'bad' : ''], ['In internal review', reqs.filter((r) => r.status === 'Internal review').length], ['Awaiting Center approval', reqs.filter((r) => r.status === 'Center approval').length], ['Due in next 45 days', reqs.filter((r) => r.status !== 'Submitted' && r.due >= end && r.due <= U.addDays(end, 45)).length]] });
+    blocks.push(qualityBlock(Q, 'Scored on every record as it is entered'));
+    const notes = belowNotes(rows, 3).concat(over.slice(0, 2).map((r) => '<b>Overdue: ' + esc(r.deliverable) + '.</b> Due ' + U.fmtDate(r.due) + ', currently ' + esc(r.status).toLowerCase() + '.'));
+    return opPage({ kicker: 'Monthly status', kicker2: U.monthLabel(ym, true), audience: 'Center leadership',
+      title: (ot.pct >= otp.pct ? 'More' : 'Fewer') + ' measures on target in ' + U.monthLabel(ym, true).split(' ')[0],
+      dek: ot.met + ' of ' + ot.total + ' performance measures met target, against ' + otp.met + ' of ' + otp.total + ' in ' + U.monthLabel(pm, true) + '. ' + subs.length + ' deliverable' + (subs.length === 1 ? '' : 's') + ' went in during the month and ' + over.length + ' ' + (over.length === 1 ? 'was' : 'were') + ' overdue at month end. ' + pc(cm.pct, 1) + ' of expected monthly values are reported.',
+      stripTitle: 'Month on month', stripSub: U.monthLabel(pm, true) + ' to ' + U.monthLabel(ym, true),
+      strip: [['Measures on target', pc(otp.pct), pc(ot.pct)], ['Deliverables submitted', psubs.length, subs.length], ['Overdue at month end', pover.length, over.length, over.length ? 'bad' : ''], ['Values reported', pc(cp.pct, 1), pc(cm.pct, 1)], ['Variances to explain', pvars.length, vars.length]],
+      gridTitle: 'Where the month landed', gridSub: 'by division, then deliverables and data quality',
+      blocks, notesTitle: 'What needs attention', notes: notes.length ? notes : ['All measures are on or near target and nothing is overdue.'],
+      sources: 'GrantTrack measure records and compliance calendar for ' + vis.length + ' grants, snapshot ' + U.fmtDate(GT.DEMO_TODAY) + '. Prior period is ' + U.monthLabel(pm, true) + '. Definitions and calculation methods are listed at the end of this report.' });
+  }
+  function opQuarterly(g, qq) {
+    const st = S.get(), ids = [g.id];
+    const pqm = U.fyQuarterMonths(qq.q === 1 ? qq.fy - 1 : qq.fy, qq.q === 1 ? 4 : qq.q - 1);
+    const pLabel = 'FY' + (qq.q === 1 ? qq.fy - 1 : qq.fy) + ' Q' + (qq.q === 1 ? 4 : qq.q - 1);
+    const reqs = st.requirements.filter((r) => r.grantId === g.id);
+    const qs = qq.months[0] + '-01', qe = nextStart(qq.months[2]), ps = pqm[0] + '-01', pe = nextStart(pqm[2]);
+    const ot = S.onTarget(qq.months, ids), otp = S.onTarget(pqm, ids);
+    const vars = S.variances(qq.months, ids), pvars = S.variances(pqm, ids);
+    const subs = subsBetween(reqs, qs, qe), psubs = subsBetween(reqs, ps, pe);
+    const cm = S.completeness(qq.months, ids), cp = S.completeness(pqm, ids);
+    const rows = measureRows(qq.months, ids), prow = measureRows(pqm, ids);
+    const objs = [];
+    rows.forEach((r) => { if (objs.indexOf(r.m.objectiveId) < 0) objs.push(r.m.objectiveId); });
+    const blocks = objs.map((o) => {
+      const rs = rows.filter((r) => r.m.objectiveId === o), ps2 = prow.filter((r) => r.m.objectiveId === o);
+      return { title: 'Objective ' + o, ago: pLabel + ': ' + ps2.filter((r) => r.s.key === 'met').length + ' of ' + ps2.length + ' measures on target', rows: rs.map((r) => [r.m.name, U.fmtNum(r.a.actual, r.m.unit) + ' <small>/ ' + U.fmtNum(r.a.target, r.m.unit) + '</small>', r.s.key === 'below' ? 'bad' : '']) };
+    });
+    const cas = st.correctiveActions.filter((c) => c.grantId === g.id);
+    blocks.push({ title: 'Deliverables', ago: pLabel + ': ' + psubs.length + ' submitted', rows: [['Submitted in quarter', subs.length], ['Submitted on time', subs.filter((r) => r.submitted <= r.due).length], ['Overdue at quarter end', overdueAt(reqs, qe).length, overdueAt(reqs, qe).length ? 'bad' : ''], ['Awaiting Center approval', reqs.filter((r) => r.status === 'Center approval').length]] });
+    blocks.push({ title: 'Corrective actions', ago: 'Opened when a measure misses target by more than ' + st.settings.varianceThreshold + '%', rows: [['Open', cas.filter((c) => c.status !== 'Closed').length], ['Past due', cas.filter((c) => c.status !== 'Closed' && c.due < GT.DEMO_TODAY).length, cas.some((c) => c.status !== 'Closed' && c.due < GT.DEMO_TODAY) ? 'bad' : ''], ['Closed to date', cas.filter((c) => c.status === 'Closed').length]] });
+    blocks.push(qualityBlock(S.quality(ids), 'Record-level checks for this grant'));
+    return opPage({ kicker: 'Quarterly performance', kicker2: g.code + ' · ' + qq.label, audience: 'the Grants Office and ' + g.funder,
+      title: ot.met + ' of ' + ot.total + ' measures on target in ' + qq.label,
+      dek: esc(g.name) + ' met target on ' + ot.met + ' of ' + ot.total + ' measures this quarter, against ' + otp.met + ' of ' + otp.total + ' in ' + pLabel + '. ' + vars.length + ' monthly variance' + (vars.length === 1 ? '' : 's') + ' needed a written explanation; ' + subs.length + ' deliverable' + (subs.length === 1 ? ' was' : 's were') + ' submitted.',
+      stripTitle: 'Quarter on quarter', stripSub: pLabel + ' to ' + qq.label,
+      strip: [['Measures on target', otp.met + '/' + otp.total, ot.met + '/' + ot.total], ['Variances to explain', pvars.length, vars.length], ['Deliverables submitted', psubs.length, subs.length], ['Values reported', pc(cp.pct, 1), pc(cm.pct, 1)], ['Award value', null, money(g.amount || 0)]],
+      gridTitle: 'Results by objective', gridSub: 'quarter actual / target, then delivery and quality',
+      blocks, notesTitle: 'What needs attention', notes: belowNotes(rows, 4),
+      sources: 'GrantTrack measure records for award ' + esc(g.awardNo) + ', ' + U.monthLabel(qq.months[0], true) + ' to ' + U.monthLabel(qq.months[2], true) + ', snapshot ' + U.fmtDate(GT.DEMO_TODAY) + '. Prior period is ' + pLabel + '.' });
+  }
+  function opAnnual(fy, vis) {
+    const st = S.get(), ids = vis.map((g) => g.id);
+    const mk = (y) => U.monthRange((y - 1) + '-09', y + '-08').filter((m) => m >= GT.DATA_RANGE.from && m <= GT.DATA_RANGE.to);
+    const months = mk(fy), pmonths = mk(fy - 1);
+    const reqs = st.requirements.filter((r) => ids.indexOf(r.grantId) >= 0);
+    const s1 = (fy - 1) + '-09-01', e1 = fy + '-09-01', s0 = (fy - 2) + '-09-01';
+    const subs = subsBetween(reqs, s1, e1), psubs = subsBetween(reqs, s0, s1);
+    const rows = measureRows(months, ids), prow = pmonths.length ? measureRows(pmonths, ids) : [];
+    const met = rows.filter((r) => r.s.key === 'met').length, pmet = prow.filter((r) => r.s.key === 'met').length;
+    const ms = st.milestones.filter((m) => ids.indexOf(m.grantId) >= 0);
+    const done = (a, b) => ms.filter((m) => m.done && m.done >= a && m.done < b).length;
+    const onTime = subs.length ? subs.filter((r) => r.submitted <= r.due).length / subs.length * 100 : null;
+    const pOnTime = psubs.length ? psubs.filter((r) => r.submitted <= r.due).length / psubs.length * 100 : null;
+    const blocks = vis.map((g) => {
+      const gr = rows.filter((r) => r.m.grantId === g.id), gp = prow.filter((r) => r.m.grantId === g.id);
+      return { title: g.code, ago: esc(g.name), rows: [['Award value', money(g.amount || 0)], ['Met annual target', gr.filter((r) => r.s.key === 'met').length + ' of ' + gr.length], ['Below target', gr.filter((r) => r.s.key === 'below').length, gr.some((r) => r.s.key === 'below') ? 'bad' : ''], ['FY' + (fy - 1) + ' met', gp.length ? gp.filter((r) => r.s.key === 'met').length + ' of ' + gp.length : 'no data'], ['Values reported', pc(S.completeness(months, [g.id]).pct, 1)], ['Deliverables submitted', subs.filter((r) => r.grantId === g.id).length]] };
+    });
+    return opPage({ kicker: 'Annual summary', kicker2: 'FY' + fy, audience: 'the Board and executive leadership',
+      title: met + ' of ' + rows.length + ' measures met their FY' + fy + ' target',
+      dek: 'Across ' + vis.length + ' grants worth ' + money(sumAmt(vis)) + ', ' + met + ' annual measures met target' + (prow.length ? ', against ' + pmet + ' of ' + prow.length + ' in FY' + (fy - 1) : '') + '. ' + subs.length + ' deliverables were submitted' + (onTime !== null ? ', ' + pc(onTime) + ' of them on time' : '') + '.',
+      stripTitle: 'Year on year', stripSub: 'FY' + (fy - 1) + ' to FY' + fy + ' (Center fiscal year, September to August)',
+      strip: [['Measures met target', prow.length ? pmet + '/' + prow.length : null, met + '/' + rows.length], ['Deliverables submitted', psubs.length, subs.length], ['Submitted on time', pOnTime === null ? null : pc(pOnTime), pc(onTime)], ['Milestones completed', done(s0, s1), done(s1, e1)], ['Award value in view', null, money(sumAmt(vis))]],
+      gridTitle: 'Results by grant', gridSub: 'annual totals or means, per the measure definition',
+      blocks, notesTitle: 'What to carry into next year', notes: belowNotes(rows, 4),
+      sources: 'GrantTrack measure records and compliance calendar, FY' + fy + (pmonths.length ? ' and FY' + (fy - 1) : '') + '; platform data begin ' + U.monthLabel(GT.DATA_RANGE.from, true) + '. Snapshot ' + U.fmtDate(GT.DEMO_TODAY) + '.' });
+  }
+  function opQuality(gid, vis) {
+    const st = S.get(), ids = gid === 'all' ? vis.map((g) => g.id) : [gid];
+    const Q = S.quality(ids);
+    const by = (k) => { const o = {}; Q.openExceptions.forEach((e) => { const v = e.issue[k] || 'other'; o[v] = (o[v] || 0) + 1; }); return o; };
+    const rule = by('rule'), cat = by('category');
+    const smp = st.sampling;
+    const rate = smp.size ? smp.discrepancies / smp.size * 100 : 0;
+    const gs = vis.filter((g) => ids.indexOf(g.id) >= 0);
+    const blocks = [
+      { title: 'Records', ago: 'Every record is checked on entry and import', rows: [['Active records assessed', Q.records], ['Voided as duplicates', Q.voided], ['Open exceptions', Q.openExceptions.length, Q.openExceptions.length ? 'bad' : ''], ['Corrections documented', Q.corrections.length]] },
+      { title: 'Exceptions by rule', ago: 'Open items only', rows: Object.keys(rule).length ? Object.keys(rule).map((k) => [k, rule[k]]) : [['None open', 0]] },
+      { title: 'Exceptions by dimension', ago: 'Completeness, accuracy, timeliness, consistency', rows: Object.keys(cat).length ? Object.keys(cat).map((k) => [k, cat[k]]) : [['None open', 0]] },
+      { title: 'Source reconciliation', ago: 'Last sample drawn ' + U.fmtDate(smp.lastDrawn), rows: [['Records sampled', smp.size], ['Reconciled to source', smp.reconciled], ['Discrepancies', smp.discrepancies, smp.discrepancies ? 'bad' : ''], ['Discrepancy rate', pc(rate), rate > 5 ? 'bad' : ''], ['Threshold', '5%']] },
+      { title: 'Values reported by grant', ago: 'Monthly measure values, last 12 months', rows: gs.map((g) => [g.code, pc(S.completeness(U.monthRange('2025-12', '2026-11'), [g.id]).pct, 1)]) },
+      qualityBlock(Q, 'Weighted score, 0 to 100')
+    ];
+    return opPage({ kicker: 'Data quality', kicker2: gid === 'all' ? 'All grants in scope' : S.grant(gid).code, audience: 'the Grants Office and data stewards',
+      title: Q.score >= 95 ? 'The data are fit for reporting' : 'The data need attention before reporting',
+      dek: 'The portfolio scores ' + Q.score.toFixed(1) + ' out of 100 on ' + Q.records + ' active records. ' + Q.openExceptions.length + ' exception' + (Q.openExceptions.length === 1 ? ' is' : 's are') + ' open and ' + Q.corrections.length + ' correction' + (Q.corrections.length === 1 ? ' has' : 's have') + ' been documented with a reason and an audit entry.',
+      stripTitle: 'Scores', stripSub: 'as of ' + U.fmtDate(GT.DEMO_TODAY),
+      strip: [['Overall score', null, Q.score.toFixed(1)], ['Completeness', null, pc(Q.completeness, 1)], ['Accuracy', null, pc(Q.accuracy, 1)], ['Timeliness', null, pc(Q.timeliness, 1)], ['Consistency', null, pc(Q.consistency, 1)]],
+      gridTitle: 'Where the issues are', gridSub: 'records, rules, reconciliation and coverage',
+      blocks, notesTitle: 'Open exceptions to clear first', notes: Q.openExceptions.slice(0, 4).map((e) => '<b>' + esc(e.rec.id) + ' (' + esc(e.form.name) + ').</b> ' + esc(e.issue.msg)),
+      sources: 'GrantTrack record store and validation rules, ' + Q.records + ' active records, snapshot ' + U.fmtDate(GT.DEMO_TODAY) + '. Definitions are listed at the end of this report.' });
   }
   let lastExport = null; // {name, sheets}
 
@@ -297,7 +435,7 @@
       { name: 'Monthly detail', cols: [{ label: 'Measure', get: (r) => r.m.name }].concat(qq.months.map((ym) => ({ label: ym, get: (r) => r.m.data[ym] }))).concat(qq.months.map((ym) => ({ label: 'Target ' + ym, get: (r) => r.m.targets[ym] }))), rows },
       { name: 'Definitions', cols: [{ label: 'Measure', get: (m) => m.id + ' ' + m.name }, { label: 'Definition', get: (m) => m.definition }, { label: 'Numerator', get: (m) => m.numerator }, { label: 'Denominator', get: (m) => m.denominator }, { label: 'Aggregation', get: (m) => S.aggRule(m) }, { label: 'Source', get: (m) => m.source }], rows: ms }
     ] };
-    return '<article class="report-doc" aria-label="Quarterly grant performance report">' + docHeader('Quarterly Grant Performance Report', esc(g.name) + '<br>' + esc(g.funder) + ' · Award ' + esc(g.awardNo) + ' · ' + qq.label + ' (' + U.monthLabel(qq.months[0], true) + ' – ' + U.monthLabel(qq.months[2], true) + ')', u, { m: ms.map((m) => m.data), q: qq.id }) +
+    return '<article class="report-doc" aria-label="Quarterly grant performance report">' + docHeader('Quarterly Grant Performance Report', esc(g.name) + '<br>' + esc(g.funder) + ' · Award ' + esc(g.awardNo) + ' · ' + qq.label + ' (' + U.monthLabel(qq.months[0], true) + ' – ' + U.monthLabel(qq.months[2], true) + ')', u, { m: ms.map((m) => m.data), q: qq.id }, opQuarterly(g, qq)) +
       '<section class="rd-sec"><h2>1. Summary</h2><div class="rd-kpis"><div><b>' + met + ' / ' + rows.length + '</b><span>measures on target</span></div><div><b>' + vars.length + '</b><span>reportable monthly variances</span></div><div><b>' + reqs.filter((r) => r.status === 'Submitted' && r.submitted >= qStart && r.submitted <= qEnd).length + '</b><span>deliverables submitted in quarter</span></div><div><b>' + Q.score.toFixed(1) + '</b><span>data quality score</span></div></div>' +
         '<p>' + esc(g.code) + ' met target on ' + met + ' of ' + rows.length + ' performance measures in ' + qq.label + '. ' + (below.length ? 'Measures below target: ' + below.map((r) => r.m.name + ' (' + U.fmtNum(r.a.actual, r.m.unit) + ' vs ' + U.fmtNum(r.a.target, r.m.unit) + ')').join('; ') + '. Explanations and corrective actions are provided in Sections 3 and 5.' : 'No measures were more than ' + S.get().settings.varianceThreshold / 2 + '% below target.') + '</p></section>' +
       '<section class="rd-sec"><h2>2. Performance measures</h2><table class="tbl tbl-doc"><thead><tr><th scope="col">Objective / measure</th><th scope="col" class="num">Quarter actual</th><th scope="col" class="num">Target</th><th scope="col" class="num">Variance</th><th scope="col">Status</th><th scope="col" class="num">Prior quarter</th><th scope="col" class="num">FY to date</th></tr></thead><tbody>' +
@@ -324,7 +462,7 @@
     const Q = S.quality(ids);
     lastExport = { name: 'Monthly_Status_' + ym, sheets: [{ name: 'Measures', cols: [{ label: 'Grant', get: (r) => S.grant(r.m.grantId).code }, { label: 'Measure', get: (r) => r.m.name }, { label: 'Actual', get: (r) => r.a.actual }, { label: 'Target', get: (r) => r.a.target }, { label: 'Variance %', get: (r) => r.f === null ? '' : U.round(r.f, 1) }, { label: 'Status', get: (r) => r.s.label }], rows }, { name: 'Deliverables', cols: [{ label: 'Deliverable', key: 'deliverable' }, { label: 'Grant', get: (r) => S.grant(r.grantId).code }, { label: 'Due', key: 'due' }, { label: 'Status', key: 'status' }, { label: 'Submitted', key: 'submitted' }], rows: submitted.concat(upcoming, overdue) }] };
     const sect = (t, list, f) => '<h3>' + t + ' (' + list.length + ')</h3>' + (list.length ? '<ul>' + list.map(f).join('') + '</ul>' : '<p class="muted">None.</p>');
-    return '<article class="report-doc" aria-label="Monthly status report">' + docHeader('Monthly Status Report - ' + U.monthLabel(ym, true), 'All grants in scope (' + vis.length + ') · Research, Evaluation, Data Management, and Grant Performance Monitoring Services', u, { ym, ids }) +
+    return '<article class="report-doc" aria-label="Monthly status report">' + docHeader('Monthly Status Report - ' + U.monthLabel(ym, true), 'All grants in scope (' + vis.length + ') · Research, Evaluation, Data Management, and Grant Performance Monitoring Services', u, { ym, ids }, opMonthly(ym, vis)) +
       '<section class="rd-sec"><h2>1. Highlights</h2><div class="rd-kpis"><div><b>' + rows.filter((r) => r.s.key === 'met').length + ' / ' + rows.filter((r) => r.a.actual !== null).length + '</b><span>measures on target</span></div><div><b>' + submitted.length + '</b><span>deliverables submitted</span></div><div><b>' + overdue.length + '</b><span>overdue at month end</span></div><div><b>' + Q.score.toFixed(1) + '</b><span>data quality score</span></div></div></section>' +
       '<section class="rd-sec"><h2>2. Completed activities and milestones</h2>' + sect('Deliverables submitted', submitted, (r) => '<li>' + esc(S.grant(r.grantId).code) + ' - ' + esc(r.deliverable) + ' (submitted ' + U.fmtDate(r.submitted) + (r.submitted > r.due ? ', ' + U.daysBetween(r.due, r.submitted) + ' days late' : ', on time') + ')</li>') + sect('Milestones completed', msDone, (m) => '<li>' + esc(S.grant(m.grantId).code) + ' - ' + esc(m.name) + '</li>') + '</section>' +
       '<section class="rd-sec"><h2>3. Performance measures - ' + U.monthLabel(ym, true) + '</h2><table class="tbl tbl-doc"><thead><tr><th scope="col">Grant</th><th scope="col">Measure</th><th scope="col" class="num">Actual</th><th scope="col" class="num">Target</th><th scope="col" class="num">Variance</th><th scope="col">Status</th></tr></thead><tbody>' + rows.map((r) => '<tr><td>' + esc(S.grant(r.m.grantId).code) + '</td><td>' + esc(r.m.name) + '</td><td class="num">' + U.fmtNum(r.a.actual, r.m.unit) + '</td><td class="num">' + U.fmtNum(r.a.target, r.m.unit) + '</td><td class="num ' + (r.f < 0 ? 'txt-bad' : 'txt-good') + '">' + (r.f === null ? '-' : (r.f >= 0 ? '+' : '') + r.f.toFixed(1) + '%') + '</td><td>' + ui.measureStatus(r.s) + '</td></tr>').join('') + '</tbody></table></section>' +
@@ -341,7 +479,7 @@
     const subs = st.requirements.filter((r) => ids.indexOf(r.grantId) >= 0 && r.submitted && r.submitted >= fyStart && r.submitted <= fyEnd);
     const ms = st.milestones.filter((m) => ids.indexOf(m.grantId) >= 0 && m.due >= fyStart && m.due <= fyEnd);
     lastExport = { name: 'Annual_FY' + fy, sheets: [{ name: 'Annual measures', cols: [{ label: 'Grant', get: (r) => S.grant(r.m.grantId).code }, { label: 'Measure', get: (r) => r.m.name }, { label: 'FY actual', get: (r) => r.a.actual }, { label: 'FY target', get: (r) => r.a.target }, { label: 'Variance %', get: (r) => r.f === null ? '' : U.round(r.f, 1) }, { label: 'Status', get: (r) => r.s.label }], rows }] };
-    return '<article class="report-doc" aria-label="Annual performance summary">' + docHeader('Annual Performance Summary - FY' + fy, 'Center fiscal year ' + U.fmtDate(fyStart) + ' – ' + U.fmtDate(fyEnd) + (fy === 2025 ? ' (platform data available from January 2025)' : ''), u, { fy, ids }) +
+    return '<article class="report-doc" aria-label="Annual performance summary">' + docHeader('Annual Performance Summary - FY' + fy, 'Center fiscal year ' + U.fmtDate(fyStart) + ' – ' + U.fmtDate(fyEnd) + (fy === 2025 ? ' (platform data available from January 2025)' : ''), u, { fy, ids }, opAnnual(fy, vis)) +
       '<section class="rd-sec"><h2>1. Portfolio results</h2><div class="rd-kpis"><div><b>' + rows.filter((r) => r.s.key === 'met').length + ' / ' + rows.length + '</b><span>measures met annual target</span></div><div><b>' + subs.length + '</b><span>deliverables submitted</span></div><div><b>' + (subs.length ? (subs.filter((r) => r.submitted <= r.due).length / subs.length * 100).toFixed(0) : '-') + '%</b><span>submitted on time</span></div><div><b>' + ms.filter((m) => m.done).length + ' / ' + ms.length + '</b><span>milestones completed</span></div></div></section>' +
       vis.map((g) => { const gr = rows.filter((r) => r.m.grantId === g.id); return '<section class="rd-sec"><h2>' + esc(g.code) + ' - ' + esc(g.name) + '</h2><table class="tbl tbl-doc"><thead><tr><th scope="col">Measure</th><th scope="col" class="num">FY actual</th><th scope="col" class="num">FY target</th><th scope="col" class="num">Variance</th><th scope="col">Status</th></tr></thead><tbody>' + gr.map((r) => '<tr><td>' + esc(r.m.name) + ' <span class="muted small">(' + (r.m.agg === 'sum' ? 'annual total' : 'annual mean') + ')</span></td><td class="num">' + U.fmtNum(r.a.actual, r.m.unit) + '</td><td class="num">' + U.fmtNum(r.a.target, r.m.unit) + '</td><td class="num ' + (r.f < 0 ? 'txt-bad' : 'txt-good') + '">' + (r.f === null ? '-' : (r.f >= 0 ? '+' : '') + r.f.toFixed(1) + '%') + '</td><td>' + ui.measureStatus(r.s) + '</td></tr>').join('') + '</tbody></table></section>'; }).join('') +
       defsSection(st.measures.filter((m) => ids.indexOf(m.grantId) >= 0)) + signoff() + '<footer class="rd-foot">GrantTrack by XL Eagle · Prepared for LifePath Systems - ADMIN-2027-RFP-002 · Sample fictional demonstration data</footer></article>';
@@ -354,7 +492,7 @@
     Q.openExceptions.forEach((e) => { byRule[e.issue.rule] = (byRule[e.issue.rule] || 0) + 1; });
     const cas = st.correctiveActions.filter((c) => ids.indexOf(c.grantId) >= 0 && /duplicate|data|Indicator|interface/i.test(c.issue));
     lastExport = { name: 'DataQuality_' + (gid === 'all' ? 'Portfolio' : S.grant(gid).code), sheets: [{ name: 'Exceptions', cols: [{ label: 'Record', get: (e) => e.rec.id }, { label: 'Form', get: (e) => e.form.name }, { label: 'Rule', get: (e) => e.issue.rule }, { label: 'Category', get: (e) => e.issue.category }, { label: 'Severity', get: (e) => e.issue.severity }, { label: 'Message', get: (e) => e.issue.msg }], rows: Q.openExceptions }, { name: 'Corrections', cols: [{ label: 'When', key: 'ts' }, { label: 'Record', get: (c) => c.rec.id }, { label: 'Field', key: 'field' }, { label: 'Old', key: 'old' }, { label: 'New', key: 'new' }, { label: 'Reason', key: 'reason' }], rows: Q.corrections }] };
-    return '<article class="report-doc" aria-label="Data quality report">' + docHeader('Data Quality Report', (gid === 'all' ? 'All grants in scope' : esc(S.grant(gid).name)) + ' · as of ' + U.fmtDate(GT.DEMO_TODAY), u, { ids, n: Q.records, e: Q.exceptions.length }) +
+    return '<article class="report-doc" aria-label="Data quality report">' + docHeader('Data Quality Report', (gid === 'all' ? 'All grants in scope' : esc(S.grant(gid).name)) + ' · as of ' + U.fmtDate(GT.DEMO_TODAY), u, { ids, n: Q.records, e: Q.exceptions.length }, opQuality(gid, vis)) +
       '<section class="rd-sec"><h2>1. Scores</h2><div class="rd-kpis"><div><b>' + Q.score.toFixed(1) + '</b><span>overall score</span></div><div><b>' + Q.completeness.toFixed(1) + '%</b><span>completeness</span></div><div><b>' + Q.accuracy.toFixed(1) + '%</b><span>accuracy</span></div><div><b>' + Q.timeliness.toFixed(1) + '%</b><span>timeliness</span></div><div><b>' + Q.consistency.toFixed(1) + '%</b><span>consistency</span></div></div><p>' + Q.records + ' active records assessed; ' + Q.voided + ' voided as duplicates. Monthly measure completeness (FY2027 to date): ' + Q.measureCompl.toFixed(1) + '%.</p></section>' +
       '<section class="rd-sec"><h2>2. Validation exceptions by rule</h2><table class="tbl tbl-doc"><thead><tr><th scope="col">Rule</th><th scope="col" class="num">Open exceptions</th></tr></thead><tbody>' + Object.keys(byRule).map((k) => '<tr><td>' + esc(k) + '</td><td class="num">' + byRule[k] + '</td></tr>').join('') + '</tbody></table></section>' +
       '<section class="rd-sec"><h2>3. Exceptions list</h2><table class="tbl tbl-doc"><thead><tr><th scope="col">Record</th><th scope="col">Form</th><th scope="col">Rule</th><th scope="col">Issue</th></tr></thead><tbody>' + Q.openExceptions.map((e) => '<tr><td>' + esc(e.rec.id) + '</td><td>' + esc(e.form.name) + '</td><td>' + esc(e.issue.rule) + '</td><td>' + esc(e.issue.msg) + '</td></tr>').join('') + '</tbody></table></section>' +
@@ -382,7 +520,7 @@
         const ms = months.filter((x) => x in m.data);
         ui.makeChart('rq-' + m.id, {
           type: 'line',
-          data: { labels: ms.map((x) => U.monthLabel(x)), datasets: [{ label: 'Actual', data: ms.map((x) => m.data[x]), borderColor: '#23356b', backgroundColor: 'rgba(35,53,107,.12)', fill: true, tension: 0.3, pointRadius: ms.map((x) => (qq.months.indexOf(x) >= 0 ? 3 : 0)), borderWidth: 2 }, { label: 'Target', data: ms.map((x) => m.targets[x]), borderColor: '#6c6f78', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
+          data: { labels: ms.map((x) => U.monthLabel(x)), datasets: [{ label: 'Actual', data: ms.map((x) => m.data[x]), borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,.12)', fill: true, tension: 0.3, pointRadius: ms.map((x) => (qq.months.indexOf(x) >= 0 ? 3 : 0)), borderWidth: 2 }, { label: 'Target', data: ms.map((x) => m.targets[x]), borderColor: '#6b737f', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
           options: { animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
         });
       });

@@ -172,9 +172,9 @@
   // ---------- charts ----------
   ui.charts = [];
   ui.destroyCharts = function () { ui.charts.forEach((c) => { try { c.destroy(); } catch (e) { /* ignore */ } }); ui.charts = []; };
-  ui.COLORS = ['#23356b', '#b9832a', '#5d8a6a', '#8a4b6b', '#4f6fa8', '#a3302b', '#6c6f78', '#2c6540'];
+  ui.COLORS = ['#1d4ed8', '#c9a227', '#0f8554', '#0a1833', '#7c8db5', '#b42318', '#6b737f', '#5b57d6'];
   // Map legacy saturated colors used by individual views onto the v2 chart palette.
-  const COLOR_MAP = { '#a3302b': '#a3302b' };
+  const COLOR_MAP = { '#b42318': '#b42318' };
   function remap(c) { if (typeof c === 'string') return COLOR_MAP[c.toLowerCase()] || c; if (Array.isArray(c)) return c.map(remap); return c; }
   // A chart figure with an accessible name, a text summary and a data-table alternative.
   ui.chartFig = function (id, title, summary, tableCols, tableRows, height) {
@@ -186,17 +186,17 @@
   function setChartDefaults() {
     if (chartDefaultsSet || !window.Chart) return;
     chartDefaultsSet = true;
-    Chart.defaults.font.family = '"Public Sans", "Segoe UI", system-ui, sans-serif';
+    Chart.defaults.font.family = '"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif';
     Chart.defaults.font.size = 12;
-    Chart.defaults.color = '#636878';
-    Chart.defaults.borderColor = '#e5dfd2';
+    Chart.defaults.color = '#6b737f';
+    Chart.defaults.borderColor = '#e5e8ec';
   }
   function legendLabels(chart) {
     const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
     items.forEach((it) => {
       const ds = chart.data.datasets[it.datasetIndex] || {};
       const isLine = (ds.type || chart.config.type) === 'line';
-      let col = Array.isArray(ds.backgroundColor) ? (ds.legendColor || ds.backgroundColor.find((c) => c === '#3f7a52') || ds.backgroundColor[0]) : (isLine ? ds.borderColor : ds.backgroundColor);
+      let col = Array.isArray(ds.backgroundColor) ? (ds.legendColor || ds.backgroundColor.find((c) => c === '#0f8554') || ds.backgroundColor[0]) : (isLine ? ds.borderColor : ds.backgroundColor);
       if (ds.legendColor) col = ds.legendColor;
       it.fillStyle = col; it.strokeStyle = col; it.lineWidth = isLine ? 2 : 0;
       it.pointStyle = isLine && ds.borderDash ? 'dash' : (isLine ? 'line' : 'rectRounded');
@@ -236,12 +236,12 @@
       interaction: { mode: 'index', intersect: false },
       layout: { padding: { top: 4, right: 4 } },
       plugins: {
-        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16, color: '#474e60', font: { size: 12, weight: '500' }, generateLabels: isDough ? undefined : legendLabels } },
-        tooltip: { backgroundColor: '#fffdf8', titleColor: '#1a2238', bodyColor: '#383f52', borderColor: '#e1dacb', borderWidth: 1, padding: 12, cornerRadius: 3, boxPadding: 6, usePointStyle: true, titleFont: { weight: '600', size: 12.5 }, bodyFont: { size: 12.5 }, caretSize: 6 }
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16, color: '#4a505b', font: { size: 12, weight: '500' }, generateLabels: isDough ? undefined : legendLabels } },
+        tooltip: { backgroundColor: '#ffffff', titleColor: '#22262e', bodyColor: '#3b404a', borderColor: '#dee2e7', borderWidth: 1, padding: 12, cornerRadius: 3, boxPadding: 6, usePointStyle: true, titleFont: { weight: '600', size: 12.5 }, bodyFont: { size: 12.5 }, caretSize: 6 }
       },
       scales: isDough ? undefined : {
-        x: { grid: { display: false }, border: { display: true, color: '#e1dacb' }, ticks: { color: '#636878', font: { size: 11.5 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, padding: 6 } },
-        y: { grid: { color: '#efebe1', drawTicks: false }, border: { display: false }, ticks: { color: '#636878', font: { size: 11.5 }, padding: 10, maxTicksLimit: 6 }, beginAtZero: false }
+        x: { grid: { display: false }, border: { display: true, color: '#dee2e7' }, ticks: { color: '#6b737f', font: { size: 11.5 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, padding: 6 } },
+        y: { grid: { color: '#f1f3f6', drawTicks: false }, border: { display: false }, ticks: { color: '#6b737f', font: { size: 11.5 }, padding: 10, maxTicksLimit: 6 }, beginAtZero: false }
       }
     };
     if ((config.data.labels || []).length <= 8) base.scales && (base.scales.x.ticks.autoSkip = false);

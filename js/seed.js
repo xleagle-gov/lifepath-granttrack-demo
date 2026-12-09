@@ -10,10 +10,10 @@
   const DATA_TO = '2026-11';
 
   GT.DIVISIONS = [
-    { id: 'BH', name: 'Behavioral Health', color: '#23356b' },
-    { id: 'IDD', name: 'Intellectual & Developmental Disabilities', short: 'IDD', color: '#8a4b6b' },
-    { id: 'ECI', name: 'Early Childhood Intervention', short: 'ECI', color: '#b9832a' },
-    { id: 'ADM', name: 'Administrative', color: '#5d8a6a' }
+    { id: 'BH', name: 'Behavioral Health', color: '#1d4ed8' },
+    { id: 'IDD', name: 'Intellectual & Developmental Disabilities', short: 'IDD', color: '#0a1833' },
+    { id: 'ECI', name: 'Early Childhood Intervention', short: 'ECI', color: '#c9a227' },
+    { id: 'ADM', name: 'Administrative', color: '#0f8554' }
   ];
 
   GT.ROLES = [

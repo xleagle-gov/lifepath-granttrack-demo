@@ -156,7 +156,7 @@
         '</section>' +
         '<section class="card"><div class="card-head"><div><h2 class="h3">Data completeness by grant</h2><p class="muted small" style="margin:4px 0 0">Share of expected monthly measure values reported · ' + esc(per.label.split(' (')[0]) + '</p></div><a class="small" href="#/quality">Data quality report</a></div>' +
           '<ul class="hbar-list" role="list" aria-label="Data completeness by grant">' + grants.map((g) => { const c = S.completeness(months, [g.id]).pct; const tone = c >= 98 ? '' : c >= 95 ? ' tone-warn' : ' tone-bad'; return '<li class="hbar-row"><span class="hbar-label" title="' + esc(g.name) + '">' + esc(g.code) + '</span><span class="hbar-track" role="img" aria-label="' + esc(g.code) + ' ' + c.toFixed(1) + ' percent complete"><span class="hbar-fill' + tone + '" style="width:' + Math.max(0, Math.min(100, c)).toFixed(1) + '%"></span><span class="hbar-goal" style="left:98%" title="98% goal"></span></span><span class="hbar-val">' + c.toFixed(1) + '%</span></li>'; }).join('') + '</ul>' +
-          '<div class="hbar-legend"><span><i style="background:#23356b"></i>At or above 98% goal</span><span><i style="background:#b9832a"></i>95-98%</span><span><i style="background:#b23a31"></i>Below 95%</span><span><i style="background:#9c9a92;width:2px;height:12px;border-radius:1px"></i>98% goal</span></div>' +
+          '<div class="hbar-legend"><span><i style="background:#1d4ed8"></i>At or above 98% goal</span><span><i style="background:#c9a227"></i>95-98%</span><span><i style="background:#b42318"></i>Below 95%</span><span><i style="background:#9aa0a9;width:2px;height:12px;border-radius:1px"></i>98% goal</span></div>' +
           '<details class="data-alt"><summary>View data table<span class="sr-only"> for data completeness by grant</span></summary>' + ui.table([{ label: 'Grant', get: (g) => g.code }, { label: 'Name', get: (g) => g.name }, { label: 'Completeness', num: true, get: (g) => S.completeness(months, [g.id]).pct.toFixed(1) + '%' }], grants, { label: 'Data completeness by grant data', caption: 'Data completeness by grant' }) + '</details>' +
         '</section>';
     },
@@ -172,7 +172,7 @@
         data: {
           labels: tMonths.map((m) => U.monthLabel(m)),
           datasets: divs.map((d) => ({ label: d.short || d.name, data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), grants.filter((g) => g.division === d.id).map((g) => g.id)).pct, 1)), borderColor: d.color, backgroundColor: d.color, borderWidth: 1.75 }))
-            .concat([{ label: 'Portfolio', data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), gIds).pct, 1)), borderColor: '#1a2238', backgroundColor: 'rgba(26,34,56,.05)', fill: 'origin', borderWidth: 2.5, order: -1 }])
+            .concat([{ label: 'Portfolio', data: tMonths.map((ym) => U.round(S.onTarget(GT.rollWindow(ym), gIds).pct, 1)), borderColor: '#22262e', backgroundColor: 'rgba(10,24,51,.05)', fill: 'origin', borderWidth: 2.5, order: -1 }])
         },
         options: { scales: { y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } }
       });
@@ -427,8 +427,8 @@
         ui.makeChart('mc-' + m.id, {
           type: 'bar',
           data: { labels: s.map((r) => r.label), datasets: [
-            { type: 'line', label: 'Target', data: s.map((r) => r.target), borderColor: '#6c6f78', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, stepped: gran === 'month' ? 'middle' : false, order: 0 },
-            { label: 'Actual', data: s.map((r) => r.actual), backgroundColor: s.map((r) => { const k = S.status(m, r.actual, r.target).key; return k === 'met' ? '#23356b' : k === 'near' ? '#b07a22' : '#a3302b'; }), legendColor: '#2e4585', borderRadius: 4, maxBarThickness: 28, order: 1 }
+            { type: 'line', label: 'Target', data: s.map((r) => r.target), borderColor: '#6b737f', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, stepped: gran === 'month' ? 'middle' : false, order: 0 },
+            { label: 'Actual', data: s.map((r) => r.actual), backgroundColor: s.map((r) => { const k = S.status(m, r.actual, r.target).key; return k === 'met' ? '#0f8554' : k === 'near' ? '#c9a227' : '#b42318'; }), legendColor: '#1943bc', borderRadius: 4, maxBarThickness: 28, order: 1 }
           ] },
           options: { scales: { y: yRange(m, s) } }
         });
