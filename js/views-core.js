@@ -8,7 +8,7 @@
   // =============== SIGN-IN ===============
   const ROLE_USER = { PS: 'u1', GM: 'u2', EX: 'u3', CA: 'u4', SA: 'u5' };
   const DEMO_PASSWORD = '123';
-  const AUTO_SECONDS = 10;
+  const AUTO_SECONDS = 60;
   let autoTimer = null;
   function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
   function enterDemo(how) {
